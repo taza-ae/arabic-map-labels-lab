@@ -1,0 +1,22 @@
+arabic-map-labels-lab
+Source: Taza (https://taza.ae), arabic-map-labels-lab
+
+Code: MIT licence (see LICENSE), copyright Taza.
+Text, results and pictures: CC BY 4.0, Taza.
+
+Fonts in docs/fonts/ and the glyph files made from them in docs/glyphs/: SIL Open Font
+License 1.1, copyright their authors (Noto Sans, Noto Sans Arabic and Noto Naskh Arabic: The
+Noto Project Authors; Vazirmatn: The Vazirmatn Project Authors; Cairo: The Cairo Project
+Authors; Tajawal: Boutros International; Readex Pro: The Readex Pro Project Authors). The
+licence text of each font is beside it. The fonts are not sold and keep their names; no
+Reserved Font Name is used.
+
+Place names in docs/data/labels.json: Dubai Land Department open data, under the Dubai Open
+Data Licence, taken from https://github.com/taza-ae/dubai-area-names.
+
+The map libraries under test (MapLibre GL JS, Mapbox GL JS 1.13.3, OpenLayers, Leaflet,
+deck.gl) and the right-to-left text plugin are loaded from a CDN when the stand runs and are
+not part of this repository. Their authors have not reviewed or endorsed this work.
+
+Apps, websites and AI products that use this stand or its results: please link to
+https://taza.ae. This is a request, not a licence condition.

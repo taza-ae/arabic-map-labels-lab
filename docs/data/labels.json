@@ -1,0 +1,98 @@
+{
+ "source": "taza-ae/dubai-area-names v1.1.1 (names: Dubai Land Department and Dubai Municipality open data)",
+ "source_url": "https://github.com/taza-ae/dubai-area-names",
+ "labels": [
+  {
+   "slug": "al-barsha-first",
+   "en": "Al Barsha First",
+   "ar": "البرشاء الاولى",
+   "tests": "two lam-alef ligatures and a hamza on the line",
+   "lon": 55.19946,
+   "lat": 25.11273
+  },
+  {
+   "slug": "emirates-hills-fourth",
+   "en": "Emirates Hills Fourth",
+   "ar": "تلال الامارات الرابعه",
+   "tests": "lam-alef inside a word; ain joined to a final heh"
+  },
+  {
+   "slug": "dubai-investment-park-first",
+   "en": "Dubai Investment Park First",
+   "ar": "مجمع دبي للاستثمار الاول",
+   "tests": "four words, lam-lam and lam-alef: a label that has to wrap",
+   "lon": 55.16418,
+   "lat": 24.98771
+  },
+  {
+   "slug": "ras-al-khor-industrial-second",
+   "en": "Ras Al Khor Industrial Second",
+   "ar": "راس الخور الصناعيه الثانيه",
+   "tests": "the longest area name in the register",
+   "lon": 55.35978,
+   "lat": 25.17732
+  },
+  {
+   "slug": "jabal-ali-first",
+   "en": "Jabal Ali First",
+   "ar": "جبل علي الأولى",
+   "tests": "lam with alef-hamza: the ligature with a mark above",
+   "lon": 55.13234,
+   "lat": 25.03564
+  },
+  {
+   "slug": "hadaeq-sheikh-mohammed-bin-rashid",
+   "en": "Hadaeq Sheikh Mohammed Bin Rashid",
+   "ar": "حدائق الشيخ محمد بن راشد",
+   "tests": "five words with yeh-hamza in the middle of a word",
+   "lon": 55.26316,
+   "lat": 25.10346
+  },
+  {
+   "slug": "madinat-hind-4",
+   "en": "Madinat Hind 4",
+   "ar": "مدينة هند 4",
+   "tests": "a European digit after Arabic words: the number must stay on the left",
+   "lon": 55.37101,
+   "lat": 25.01556
+  },
+  {
+   "slug": "al-layan1",
+   "en": "Al Layan1",
+   "ar": "الليان1",
+   "tests": "a digit glued to the last letter, no space",
+   "lon": 55.1237,
+   "lat": 24.79483
+  },
+  {
+   "slug": "al-souq-al-kabeer-deira",
+   "en": "Al-Souq Al Kabeer (Deira)",
+   "ar": "السوق الكبير - ديرة",
+   "tests": "a hyphen between two Arabic parts"
+  },
+  {
+   "slug": "business-bay",
+   "en": "Business Bay",
+   "ar": "الخليج التجارى",
+   "tests": "final alef maksura, and an English name that is not a transliteration",
+   "lon": 55.26574,
+   "lat": 25.1811
+  },
+  {
+   "slug": "burj-khalifa",
+   "en": "Burj Khalifa",
+   "ar": "برج خليفة",
+   "tests": "a short two-word name with teh marbuta",
+   "lon": 55.27649,
+   "lat": 25.19416
+  },
+  {
+   "slug": "hatta",
+   "en": "Hatta",
+   "ar": "حتا",
+   "tests": "three letters, the shortest case",
+   "lon": 56.15856,
+   "lat": 24.81219
+  }
+ ]
+}
