@@ -1,6 +1,7 @@
 # deck.gl: say in the TextLayer documentation that right-to-left scripts need shaping first
 
-Project: [visgl/deck.gl](https://github.com/visgl/deck.gl). Kind: documentation. State: written, not sent.
+Project: [visgl/deck.gl](https://github.com/visgl/deck.gl). Kind: documentation. State: proposed in
+[#11847](https://github.com/visgl/deck.gl/pull/11847), open.
 
 **Title:** docs(TextLayer): note that Arabic and other joined scripts must be shaped first
 
