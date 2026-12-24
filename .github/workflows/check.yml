@@ -43,6 +43,8 @@ jobs:
         with:
           path: .cache/cdn
           key: cdn-${{ hashFiles('docs/js/layout.js') }}
+      - if: matrix.part == 1
+        run: node tests/plugin.mjs
       - run: node tests/run.mjs --shard=${{ matrix.part }}/3
       - if: failure()
         uses: actions/upload-artifact@v4
