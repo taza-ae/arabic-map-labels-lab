@@ -1,7 +1,7 @@
 // One small adapter per library. Each takes a stage element, a config and the list of
 // label items ({text, x, y}) and draws the labels the way an ordinary user of that
 // library would: no private API, no patched build.
-import { CDN, COLORS, VIEW, abilities, atLeast, baseDirection, fontOf, unproject } from './layout.js';
+import { CDN, COLORS, PLUGIN, VIEW, abilities, atLeast, baseDirection, fontOf, pluginVersion, unproject } from './layout.js';
 import { FALLBACK, TWO_FACE, cssFamily } from './fonts.js';
 
 const here = new URL('..', import.meta.url).href;   // the folder that holds fonts/ and glyphs/
@@ -89,21 +89,23 @@ async function loadGl(cfg) {
 }
 
 export function rtlPluginUrl(cfg) {
-  const old = cfg.lib === 'mapbox-gl' || !atLeast(cfg.v, '5.0.0');
-  return old ? `${CDN}@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js`
-    : `${CDN}@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js`;
+  const v = pluginVersion(cfg);
+  return `${CDN}@mapbox/mapbox-gl-rtl-text@${v}/${PLUGIN[v]}`;
 }
 
 async function gl(stage, cfg, items, geo) {
   const lib = await loadGl(cfg);
-  if (cfg.rtl === 'plugin') {
+  const errors = [];
+  // A plugin that does not load is not the end of the sheet: the map goes on without it, and
+  // the sheet shows what a visitor would see. The library's own message is kept with it.
+  if (cfg.rtl === 'plugin') try {
     const url = rtlPluginUrl(cfg);
     const r = lib.setRTLTextPlugin.length >= 3 || cfg.lib === 'mapbox-gl' || !atLeast(cfg.v, '4.0.0')
       ? lib.setRTLTextPlugin(url, () => {}, false) : lib.setRTLTextPlugin(url, false);
-    if (r && r.then) await r.catch(e => { throw new Error(`right-to-left plugin: ${e.message || e}`); });
+    if (r && r.then) await r;
     for (let i = 0; i < 100 && lib.getRTLTextPluginStatus() !== 'loaded'; i++) await sleep(50);
-    if (lib.getRTLTextPluginStatus() !== 'loaded') throw new Error(`right-to-left plugin status: ${lib.getRTLTextPluginStatus()}`);
-  }
+    if (lib.getRTLTextPluginStatus() !== 'loaded') throw new Error(`status: ${lib.getRTLTextPluginStatus()}`);
+  } catch (e) { errors.push(`right-to-left plugin: ${e.message || e}`); }
   if (cfg.delivery === 'local') await loadCssFonts(cfg);
   const style = glStyle(cfg, items, geo);
   const map = new lib.Map({
@@ -111,7 +113,6 @@ async function gl(stage, cfg, items, geo) {
     attributionControl: false, fadeDuration: 0, pixelRatio: window.devicePixelRatio,
     preserveDrawingBuffer: true, canvasContextAttributes: { preserveDrawingBuffer: true },
   });
-  const errors = [];
   map.on('error', (e) => errors.push((e.error && e.error.message) || String(e)));
   await new Promise((ok) => map.once('load', ok));
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
@@ -180,8 +181,11 @@ async function deckgl(stage, cfg, items, geo) {
   if (cfg.rtl === 'plugin') {
     // The workaround from deck.gl discussion 6302: shape and reorder the string first.
     let plugin = null;
-    window.registerRTLTextPlugin = (p) => { plugin = p; };
-    await script(`${CDN}@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js`);
+    if (atLeast(pluginVersion(cfg), '1.0.0')) plugin = await import(rtlPluginUrl(cfg));
+    else {
+      window.registerRTLTextPlugin = (p) => { plugin = p; };
+      await script(rtlPluginUrl(cfg));
+    }
     if (!plugin) throw new Error('the right-to-left text plugin did not register');
     items = items.map(it => ({ ...it, text: plugin.processBidirectionalText(plugin.applyArabicShaping(it.text), []).join('\n') }));
   }

@@ -1,7 +1,7 @@
 // "Copy a minimal reproduction": a style JSON for the style-driven libraries, and a
 // complete one-file page for every library. Both point at the public copy of the lab's
 // glyph and font files, so they work from a bug tracker, a pastebin or a local file.
-import { CDN, COLORS, PUBLIC_BASE, VIEW, atLeast, fontOf, geometry, labelText, normalise, pickLabels } from './layout.js';
+import { CDN, COLORS, PUBLIC_BASE, VIEW, atLeast, fontOf, geometry, labelText, normalise, pickLabels, pluginVersion } from './layout.js';
 import { glStyle, rtlPluginUrl } from './adapters.js';
 import { FALLBACK } from './fonts.js';
 
@@ -72,7 +72,7 @@ export function reproPage(config, labels) {
     const plugin = cfg.rtl === 'plugin'
       ? (cfg.lib === 'mapbox-gl' || !atLeast(cfg.v, '4.0.0')
         ? `  ${g}.setRTLTextPlugin(${JSON.stringify(rtlPluginUrl(cfg))}, null, false);\n`
-        : `  await ${g}.setRTLTextPlugin(${JSON.stringify(rtlPluginUrl(cfg))}, false);\n`)
+        : `  await ${g}.setRTLTextPlugin(${JSON.stringify(rtlPluginUrl(cfg))}, false).catch(e => console.error(e));\n`)
       : '';
     const fonts = cfg.delivery === 'local' ? `  await Promise.all([document.fonts.load('${cfg.size}px "${f.family}"', 'ا'), document.fonts.load('${cfg.size}px "${FALLBACK.family}"', 'A')]);\n` : '';
     const body = `${plugin}${fonts}  new ${g}.Map({ container: 'map', center: ${JSON.stringify(VIEW.center)}, zoom: ${VIEW.zoom}, interactive: false, fadeDuration: 0, style });`;
@@ -107,9 +107,10 @@ ${pageDir}  const items = ${data};
   }
   if (cfg.lib === 'deck.gl') {
     const pre = cfg.rtl === 'plugin';
-    return head(`\n<script src="${CDN}deck.gl@${cfg.v}/dist.min.js"></script>${pre ? `\n<script>let rtl; self.registerRTLTextPlugin = (p) => { rtl = p; };</script>\n<script src="${CDN}@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js"></script>` : ''}`) + `
+    const esm = pre && atLeast(pluginVersion(cfg), '1.0.0');   // an ES module: imported, not registered
+    return head(`\n<script src="${CDN}deck.gl@${cfg.v}/dist.min.js"></script>${pre && !esm ? `\n<script>let rtl; self.registerRTLTextPlugin = (p) => { rtl = p; };</script>\n<script src="${rtlPluginUrl(cfg)}"></script>` : ''}`) + `
 <script type="module">
-  await document.fonts.load('${cfg.size}px "${f.family}"', 'ا');
+${esm ? `  import * as rtl from '${rtlPluginUrl(cfg)}';\n` : ''}  await document.fonts.load('${cfg.size}px "${f.family}"', 'ا');
   const items = ${data};${pre ? `
   // Shape and reorder the text before the TextLayer sees it.
   for (const it of items) it.text = rtl.processBidirectionalText(rtl.applyArabicShaping(it.text), []).join('\\n');` : ''}

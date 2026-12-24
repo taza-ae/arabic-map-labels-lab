@@ -1,5 +1,5 @@
 // The stand: controls, the two panels, the copy buttons and the results table.
-import { DEFAULTS, LIBS, abilities, normalise, toQuery } from './layout.js';
+import { DEFAULTS, LIBS, PLUGIN, abilities, normalise, pluginVersion, toQuery, usualPlugin } from './layout.js';
 import { FONTS, TWO_FACE } from './fonts.js';
 import { loadLabels } from './render.js';
 import { unsupported } from './adapters.js';
@@ -27,6 +27,7 @@ const DIR = { default: 'Not said (the page is left-to-right)', page: 'The page i
 const TEXT = { ar: 'Arabic name', lines: 'Arabic over English, two lines', inline: 'Arabic (English), one line' };
 const GROUPS = {
   versions: ['Library version, halo width and the right-to-left plugin', 'MapLibre GL JS from 3.6.2 to 6.23.1 with glyph files of Noto Sans Arabic. Until 6.8.0 Arabic needs the right-to-left text plugin; from 6.9.0 it is built in.'],
+  plugin: ['Versions of the right-to-left plugin', 'Versions of mapbox-gl-rtl-text with the libraries that need it; the usual version of each is in the other groups. 1.0.0 is an ES module and does not load through setRTLTextPlugin; with deck.gl, where the page calls its functions itself, it works.'],
   halo: ['Halo widths around 1 px', 'From 5.24.0 to 6.18.0 a constant halo of 1 px or less was drawn glyph by glyph, over the letter next to it.'],
   wrap: ['Line wrap', 'Long names broken into lines by the library. Lines must keep the reading order: first words on the first line.'],
   mixed: ['Arabic and English in one label', 'Two lines (Arabic over English) and one line with the English in brackets, with and without wrap.'],
@@ -51,14 +52,15 @@ function syncControls() {
   fill($('c-delivery'), gl
     ? [['glyphs', DELIVERY.glyphs], ['glyphs-asc', DELIVERY['glyphs-asc'], !TWO_FACE.includes(cfg.font)], ['font-faces', DELIVERY['font-faces'], !a.fontFaces], ['local', DELIVERY.local, !a.local]]
     : [['local', 'CSS font (the only way in this library)']], cfg.delivery);
-  fill($('c-rtl'), a.plugin ? [['plugin', 'Loaded'], ['none', a.builtInShaping ? 'Not loaded (shaping is built in)' : 'Not loaded']] : [['none', 'No such plugin']], cfg.rtl);
+  fill($('c-rtl'), a.plugin ? [['none', a.builtInShaping ? 'Not loaded (shaping is built in)' : 'Not loaded'],
+    ...Object.keys(PLUGIN).map(v => [v, `Version ${v}${v === usualPlugin(cfg.lib, cfg.v) && !a.builtInShaping ? ' (the one to use here)' : ''}`])] : [['none', 'No such plugin']], pluginVersion(cfg) || 'none');
   fill($('c-dir'), a.pageDirection ? Object.entries(DIR) : [['default', 'Worked out by the library']], cfg.dir);
   $('c-dir').disabled = !a.pageDirection;
   fill($('c-wrap'), [[0, 'Off'], [7, 'Wrap at 7 em', !a.wrap], [9, 'Wrap at 9 em', !a.wrap]], cfg.wrap);
   fill($('c-text'), Object.entries(TEXT), cfg.text);
   fill($('c-labels'), [['all', 'All twelve names'], ...labels.map(l => [l.slug, `${l.en} · ${l.ar}`])], cfg.labels);
   $('c-halo').value = cfg.halo; $('c-size').value = cfg.size;
-  for (const k of ['lib', 'v', 'font', 'delivery', 'rtl', 'dir', 'text', 'labels']) cfg[k] = $(`c-${k}`).value;
+  for (const k of ['lib', 'v', 'font', 'delivery', 'dir', 'text', 'labels']) cfg[k] = $(`c-${k}`).value;
   cfg.wrap = Number($('c-wrap').value);
 }
 
@@ -99,7 +101,8 @@ for (const id of ['lib', 'v', 'font', 'delivery', 'rtl', 'dir', 'halo', 'wrap', 
     const num = ['halo', 'wrap', 'size'].includes(id);
     cfg[id] = num ? Number($(`c-${id}`).value) : $(`c-${id}`).value;
     if (id === 'lib') { cfg.v = LIBS[cfg.lib].versions[0]; cfg.delivery = LIBS[cfg.lib].kind === 'gl' ? 'glyphs' : 'local'; }
-    if (id === 'lib' || id === 'v') cfg.rtl = 'auto';
+    if (id === 'rtl') { cfg.plugin = cfg.rtl; if (cfg.rtl !== 'none') cfg.rtl = 'plugin'; }
+    if (id === 'lib' || id === 'v') { cfg.rtl = 'auto'; cfg.plugin = 'auto'; }
     if (!Number.isFinite(cfg.halo) || cfg.halo < 0) cfg.halo = 0;
     if (!Number.isFinite(cfg.size) || cfg.size < 10) cfg.size = 10;
     if (cfg.size > 48) cfg.size = 48;
@@ -146,11 +149,13 @@ function row(s) {
   open.addEventListener('click', (e) => { e.preventDefault(); openInLab(c); });
   const gl = LIBS[c.lib].kind === 'gl';
   const bits = [(FONTS.find(f => f.id === c.font) || {}).family || c.font];
-  if (gl) bits.push(DELIVERY[c.delivery].replace(' (PBF)', '').toLowerCase(), `plugin ${c.rtl === 'plugin' ? 'loaded' : 'not loaded'}`);
+  if (gl) bits.push(DELIVERY[c.delivery].replace(' (PBF)', '').toLowerCase(), c.rtl === 'plugin' ? `plugin ${pluginVersion(c)}` : 'no plugin');
+  else if (c.rtl === 'plugin') bits.push(`text through plugin ${pluginVersion(c)}`);
   bits.push(`halo ${c.halo}`);
   if (c.wrap) bits.push(`wrap ${c.wrap} em`);
   if (c.text !== 'ar') bits.push(TEXT[c.text].toLowerCase());
   if (c.dir && c.dir !== 'default') bits.push(DIR[c.dir].toLowerCase());
+  if (s.library_errors) bits.push('the library reports an error');
   const links = s.status === 'drawn'
     ? [el('a', { href: `results/shots/${s.id}.png`, target: '_blank', rel: 'noopener', text: 'picture' }), open]
     : [el('span', { text: s.note || '' })];
@@ -164,7 +169,7 @@ function row(s) {
 function versionGrid(sheets) {
   const cols = [['0', 'no halo'], ['0.5', '0.5 px'], ['1', '1 px'], ['1.01', '1.01 px'], ['2', '2 px']];
   const pick = (v, halo, shaped) => sheets.find(s => s.cfg.lib === 'maplibre-gl' && s.cfg.v === v && String(s.cfg.halo) === halo &&
-    s.cfg.font === 'noto-sans-arabic' && s.cfg.delivery === 'glyphs' && s.cfg.text === 'ar' && !s.cfg.wrap &&
+    s.cfg.font === 'noto-sans-arabic' && s.cfg.delivery === 'glyphs' && s.cfg.text === 'ar' && !s.cfg.wrap && (s.cfg.rtl !== 'plugin' || s.cfg.plugin === usualPlugin(s.cfg.lib, v)) &&
     (shaped ? (s.cfg.rtl === 'plugin' || abilities('maplibre-gl', v).builtInShaping) : (s.cfg.rtl === 'none' && !abilities('maplibre-gl', v).builtInShaping)));
   const cell = (s) => {
     if (!s || s.status !== 'drawn') return el('td', { text: '\u2013', title: 'not in the matrix' });

@@ -18,8 +18,18 @@ export const LIBS = {
   'browser': { name: 'Browser text (reference)', kind: 'reference', versions: ['-'] },
 };
 
+// The right-to-left text plugin, @mapbox/mapbox-gl-rtl-text: the file of each version that a page
+// loads. Up to 0.4.0 it is a script that registers itself with the map library. 1.0.0 is an ES
+// module with the same functions and a separate .wasm file, and registers nothing.
+export const PLUGIN = {
+  '1.0.0': 'src/index.js',
+  '0.4.0': 'dist/mapbox-gl-rtl-text.js',
+  '0.3.0': 'dist/mapbox-gl-rtl-text.js',
+  '0.2.3': 'mapbox-gl-rtl-text.min.js',
+};
+
 export const DEFAULTS = {
-  lib: 'maplibre-gl', v: '6.23.1', font: 'noto-sans-arabic', delivery: 'glyphs', rtl: 'auto',
+  lib: 'maplibre-gl', v: '6.23.1', font: 'noto-sans-arabic', delivery: 'glyphs', rtl: 'auto', plugin: 'auto',
   halo: 1, wrap: 0, text: 'ar', dir: 'default', size: 30, w: 900, cols: 0, labels: 'all', ref: 0,
 };
 
@@ -56,6 +66,10 @@ export function abilities(lib, v) {
   return { builtInShaping: true, plugin: false, fontFaces: false, local: true, wrap: lib === 'browser', halo: true, pageDirection: lib !== 'browser' };
 }
 
+// The plugin version the guide names for a library, and the one a config asks for.
+export const usualPlugin = (lib, v) => (lib === 'maplibre-gl' && atLeast(v, '5.0.0') ? '0.3.0' : '0.2.3');
+export const pluginVersion = (c) => (c.rtl !== 'plugin' ? null : c.plugin === 'auto' ? usualPlugin(c.lib, c.v) : c.plugin);
+
 export function parseConfig(search) {
   const q = new URLSearchParams(search);
   const c = { ...DEFAULTS };
@@ -69,6 +83,7 @@ export function normalise(c) {
   if (LIBS[c.lib].kind !== 'gl') c.delivery = 'local';
   if (c.rtl === 'auto') c.rtl = a.plugin && !a.builtInShaping && !a.preShape ? 'plugin' : 'none';
   if (!a.plugin) c.rtl = 'none';
+  if (c.rtl !== 'plugin' || !PLUGIN[c.plugin] || c.plugin === usualPlugin(c.lib, c.v)) c.plugin = 'auto';
   if (!a.pageDirection || !DIRS.includes(c.dir)) c.dir = 'default';
   return c;
 }
@@ -82,7 +97,7 @@ export function toQuery(c) {
 // A short, stable name for a config: used for screenshot file names.
 export function configId(c) {
   c = normalise(c);
-  const parts = [c.lib.replace(/[^a-z]/g, ''), c.v, c.font, c.delivery, c.rtl === 'plugin' ? 'rtlplugin' : 'noplugin',
+  const parts = [c.lib.replace(/[^a-z]/g, ''), c.v, c.font, c.delivery, c.rtl === 'plugin' ? `rtlplugin${c.plugin === 'auto' ? '' : c.plugin}` : 'noplugin',
     `halo${c.halo}`, c.wrap ? `wrap${c.wrap}` : 'nowrap', c.text, ...(c.dir !== 'default' ? [`dir${c.dir}`] : [])];
   return parts.join('_').replace(/[^a-zA-Z0-9._-]/g, '');
 }
