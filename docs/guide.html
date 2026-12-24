@@ -19,13 +19,14 @@
 <p>A plain guide for people who put Arabic or mixed Arabic and English place names on a map in the browser. Every claim
 below was measured on the <a href="https://taza-ae.github.io/arabic-map-labels-lab/">stand</a> with twelve official place names of
 Dubai; the sheets are listed in <a href="https://github.com/taza-ae/arabic-map-labels-lab/blob/main/RESULTS.md"><code>RESULTS.md</code></a> and the way they are judged is in <a href="https://github.com/taza-ae/arabic-map-labels-lab/blob/main/METHOD.md"><code>METHOD.md</code></a>.
-Versions are the ones on npm on 23 December 2026.</p>
+Versions are the ones on npm on 24 December 2026.</p>
 <h2>The short version</h2><div id="short">
 <ol>
 <li><strong>MapLibre GL JS 6.19.0 or later needs nothing extra.</strong> Arabic is shaped and ordered by the library itself from
 6.9.0, and the halo fault described below is fixed in 6.19.0.</li>
 <li><strong>On MapLibre GL JS before 6.9.0, and on Mapbox GL JS 1.x, load the right-to-left text plugin</strong> before the map
-draws. Without it every Arabic name comes out as separate letters in the wrong order.</li>
+draws, and name its version in the address: 0.2.3, 0.3.0 or 0.4.0. Without the plugin every Arabic name comes out as
+separate letters in the wrong order. The newest version, 1.0.0, is an ES module and cannot be loaded this way.</li>
 <li><strong>From MapLibre GL JS 5.24.0 to 6.18.0, do not use a constant <code>text-halo-width</code> of 1 px or less</strong> on Arabic
 labels: the halo of each letter is painted over its neighbour and cuts the word. Use a halo wider than 1 px or no
 halo. The 5.x line still has the fault in its last release, 5.24.2.</li>
@@ -61,7 +62,7 @@ glyph pictures, and whatever is painted around them. The sections below take the
 </tr>
 <tr>
 <td>MapLibre GL JS 5.x to 6.8.0</td>
-<td><code>@mapbox/mapbox-gl-rtl-text</code> 0.3.0, set with <code>maplibregl.setRTLTextPlugin(url, false)</code></td>
+<td><code>@mapbox/mapbox-gl-rtl-text</code> 0.3.0 or 0.4.0, set with <code>maplibregl.setRTLTextPlugin(url, false)</code></td>
 </tr>
 <tr>
 <td>MapLibre GL JS 3.x and 4.x, Mapbox GL JS 1.x</td>
@@ -75,6 +76,78 @@ the map&#39;s worker, and a map that draws before the plugin arrives shows the b
 <pre><code class="language-js">// MapLibre GL JS before 6.9.0
 maplibregl.setRTLTextPlugin(&#39;https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js&#39;, false);
 </code></pre>
+<h3>Which version of the plugin</h3>
+<p>Up to 0.4.0 the plugin is a script that registers itself with the map library. Version 1.0.0, of 5 October 2026, is an ES
+module with a separate <code>.wasm</code> file. It has the same functions but registers nothing, so <code>setRTLTextPlugin</code> has nothing
+to load. Measured, Noto Sans Arabic, halo 2 px, twelve names per cell:</p>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>0.2.3</th>
+<th>0.3.0</th>
+<th>0.4.0</th>
+<th>1.0.0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MapLibre GL JS 6.8.0</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td><strong>wrong</strong>, error reported</td>
+</tr>
+<tr>
+<td>MapLibre GL JS 5.24.2</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td><strong>wrong</strong>, error reported</td>
+</tr>
+<tr>
+<td>MapLibre GL JS 5.23.0</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td><strong>wrong</strong>, error reported</td>
+</tr>
+<tr>
+<td>MapLibre GL JS 4.7.1</td>
+<td>ok</td>
+<td>ok, error reported</td>
+<td>ok, error reported</td>
+<td><strong>wrong</strong>, error reported</td>
+</tr>
+<tr>
+<td>MapLibre GL JS 3.6.2</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td><strong>blank</strong></td>
+</tr>
+<tr>
+<td>Mapbox GL JS 1.13.3</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td><strong>blank</strong></td>
+</tr>
+</tbody></table>
+<p>&quot;Wrong&quot; is the same picture as with no plugin at all: loose letters in the wrong order. &quot;Blank&quot; is worse: MapLibre GL JS
+3.6.2 and Mapbox GL JS 1.13.3 say that the plugin is loaded, report no error, and draw none of the twelve names. In
+4.7.1 the names are right with 0.3.0 and 0.4.0, but the promise of <code>setRTLTextPlugin</code> is rejected, so code that awaits it
+stops; 0.2.3 has no such trouble.</p>
+<p>What to do:</p>
+<ul>
+<li><strong>write the version into the address.</strong> An address without one asks for the newest package, where the old file is gone:
+unpkg answers 404, and jsDelivr quietly serves the file from an older version;</li>
+<li>if you install the plugin from npm and copy its file into your site, pin it: <code>npm install @mapbox/mapbox-gl-rtl-text@0.4.0</code>.
+1.0.0 has no <code>dist/mapbox-gl-rtl-text.js</code>;</li>
+<li>there is nothing to gain from 1.0.0 in an older map. All four versions turned the twelve names, in four forms and broken
+into lines, into the same letters in the same order (<code>node tests/plugin.mjs</code>). The plugin&#39;s own
+<a href="https://github.com/mapbox/mapbox-gl-rtl-text#usage">README</a> names 0.4.0 for Mapbox GL JS 3, which this lab does not draw;</li>
+<li>1.0.0 is the convenient one when you call the functions yourself, as with deck.gl in section 8.</li>
+</ul>
 <h2>3. The halo that cuts words</h2>
 <p>From 5.24.0 MapLibre GL JS drew the halo and the fill of a glyph in one pass
 (<a href="https://github.com/maplibre/maplibre-gl-js/pull/7436">#7436</a>), which is faster. For Latin text it makes no
@@ -258,11 +331,10 @@ Arabic names are wrong in every setting, with separate letters running left to r
 (<a href="https://github.com/visgl/deck.gl/discussions/6302">discussion #6302</a>), and a later bug report
 (<a href="https://github.com/visgl/deck.gl/issues/7448">#7448</a>) was closed with a pointer to it.</p>
 <p>The workaround from that discussion works. Run the string through the two functions of
-<code>@mapbox/mapbox-gl-rtl-text</code> yourself and hand the result to the layer. Measured: twelve of twelve Arabic names right,
-eleven of twelve &quot;Arabic (English)&quot; names right.</p>
-<pre><code class="language-js">let rtl;
-self.registerRTLTextPlugin = (plugin) =&gt; { rtl = plugin; };   // before the script loads
-// &lt;script src=&quot;https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js&quot;&gt;
+<code>@mapbox/mapbox-gl-rtl-text</code> yourself and hand the result to the layer. Measured with 0.2.3 and with 1.0.0, with the same
+result: twelve of twelve Arabic names right, eleven of twelve &quot;Arabic (English)&quot; names right. From 1.0.0 the functions
+can be imported, in a module script:</p>
+<pre><code class="language-js">import * as rtl from &#39;https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@1.0.0/src/index.js&#39;;
 
 const shaped = (s) =&gt; rtl.processBidirectionalText(rtl.applyArabicShaping(s), []).join(&#39;\n&#39;);
 
@@ -281,6 +353,7 @@ font.</li>
 <li><input disabled="" type="checkbox"> Zoom in on a join at your smallest halo. A pale notch at every join is the halo fault.</li>
 <li><input disabled="" type="checkbox"> Check the font&#39;s Presentation Forms-B count.</li>
 <li><input disabled="" type="checkbox"> If the label mixes scripts, check which side it starts on and that both scripts sit on one line.</li>
+<li><input disabled="" type="checkbox"> If you load the right-to-left text plugin, check that its address names a version, and not 1.0.0.</li>
 <li><input disabled="" type="checkbox"> Pin the library version and repeat the check when you upgrade. The lab&#39;s test run does this for the libraries
 it covers: <code>node tests/run.mjs</code>.</li>
 </ul>

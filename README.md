@@ -24,6 +24,7 @@ The short answer for most maps:
 | MapLibre GL JS 6.9.0 to 6.18.0 | Halo wider than 1 px, or none |
 | MapLibre GL JS 5.24.0 to 6.8.0 | Load the right-to-left text plugin, and a halo wider than 1 px, or none |
 | MapLibre GL JS up to 5.23.0, Mapbox GL JS 1.x | Load the right-to-left text plugin |
+| Any of those that load the plugin | Name its version, 0.2.3 to 0.4.0. **1.0.0 does not load in a map** |
 | OpenLayers, Leaflet | Arabic alone is right. Tell a mixed Arabic and English label its direction |
 | deck.gl `TextLayer` | Shape the text with the plugin's two functions first |
 
@@ -45,9 +46,9 @@ release, 5.24.2, still has it.
 [taza-ae.github.io/arabic-map-labels-lab](https://taza-ae.github.io/arabic-map-labels-lab/) works on a phone and a
 desktop, in light and dark mode, on a blank canvas with no base map.
 
-- **Try a combination:** library, version, font, how the letters reach the map, halo, wrap, plugin, direction.
+- **Try a combination:** library, version, font, how the letters reach the map, halo, wrap, plugin version, direction.
 - **Copy a reproduction:** a minimal style JSON, or a complete one-file page, ready for a bug report.
-- **Which combinations work:** 133 sheets of twelve names, each with its picture. 86 are right in every name, 46 are
+- **Which combinations work:** 154 sheets of twelve names, each with its picture. 100 are right in every name, 53 are
   not, and one asks for a feature its library version does not have.
 
 ## Run it
@@ -61,7 +62,7 @@ npx playwright install --only-shell chromium
 npm test                         # draws every sheet and compares it with the stored one
 ```
 
-`npm test` fails when a verdict or a picture changes, so it is a regression check for the libraries. It takes about ten
+`npm test` fails when a verdict or a picture changes, so it is a regression check for the libraries. It takes a few
 minutes; `node tests/run.mjs --shard=1/3` runs a third, which is how the workflow does it. `--only=halo` runs one
 group. After a wanted change, `npm run results` stores the new pictures, and `node tools/build_pages.mjs` and
 `node tools/build_figures.mjs` rewrite the tables and figures.
@@ -90,6 +91,12 @@ JS 1.x need the `mapbox-gl-rtl-text` plugin for that. Without it all twelve name
 
 **Do I still need the right-to-left text plugin in MapLibre?**
 From 6.9.0, no: shaping is built in and `setRTLTextPlugin` is deprecated.
+
+**Which version of mapbox-gl-rtl-text should I load?**
+0.3.0 or 0.4.0 for MapLibre GL JS 5.x to 6.8.0, 0.2.3 for older versions and Mapbox GL JS 1.x. Write the version into the
+address. The newest, 1.0.0, is an ES module that `setRTLTextPlugin` cannot load: on MapLibre GL JS 4.7.1 to 6.8.0 the
+names stay broken, and on 3.6.2 and Mapbox GL JS 1.13.3 they disappear with no error.
+[All versions side by side](GUIDE.md#which-version-of-the-plugin).
 
 **Which font should I use for Arabic map labels?**
 One that maps the Arabic Presentation Forms-B. Of the six tested, Noto Sans Arabic, Noto Naskh Arabic and Vazirmatn

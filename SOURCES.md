@@ -38,7 +38,7 @@ Not in the repository: the browser loads them from `cdn.jsdelivr.net/npm/` when 
 |---|---|---|
 | `maplibre-gl` | 3.6.2, 4.7.1, 5.23.0, 5.24.0, 5.24.2, 6.8.0, 6.9.0, 6.18.0, 6.19.0, 6.23.1 | BSD-3-Clause |
 | `mapbox-gl` | 1.13.3, the last release under an open licence; later versions need an access token and are not drawn | BSD-3-Clause |
-| `@mapbox/mapbox-gl-rtl-text` | 0.2.3 (MapLibre before 5, Mapbox GL JS 1.x), 0.3.0 (MapLibre 5 and later) | BSD-2-Clause |
+| `@mapbox/mapbox-gl-rtl-text` | 0.2.3 (the usual one for MapLibre before 5, Mapbox GL JS 1.x and deck.gl), 0.3.0 (MapLibre 5 and later), 0.4.0, 1.0.0 | BSD-2-Clause |
 | `ol` (OpenLayers) | 10.11.0 | BSD-2-Clause |
 | `leaflet` | 1.9.4 | BSD-2-Clause |
 | `deck.gl` | 9.4.3 | MIT |
@@ -58,6 +58,8 @@ Read on 23 December 2026. The state of each is noted in [`upstream/README.md`](u
   issue [#9233](https://github.com/maplibre/maplibre-gl-js/issues/9233), pull request
   [#9234](https://github.com/maplibre/maplibre-gl-js/pull/9234), and the project's
   [changelog](https://github.com/maplibre/maplibre-gl-js/blob/main/CHANGELOG.md).
+- The right-to-left text plugin: the [npm page](https://www.npmjs.com/package/@mapbox/mapbox-gl-rtl-text) and the README of
+  1.0.0, read on 24 December 2026.
 - MapLibre Native: issue [#4513](https://github.com/maplibre/maplibre-native/issues/4513) (not reproducible in a browser).
 - deck.gl: issue [#7448](https://github.com/visgl/deck.gl/issues/7448), discussion
   [#6302](https://github.com/visgl/deck.gl/discussions/6302), the

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import Pbf from 'pbf';
 import crypto from 'node:crypto';
 import { FALLBACK, FONTS, RANGES, TWO_FACE } from '../docs/js/fonts.js';
-import { LIBS, abilities, baseDirection, configId, geometry, labelText, lineSplits, normalise, parseConfig, toQuery, unproject, VIEW } from '../docs/js/layout.js';
+import { LIBS, abilities, baseDirection, configId, geometry, labelText, lineSplits, normalise, parseConfig, pluginVersion, toQuery, unproject, VIEW } from '../docs/js/layout.js';
 import { Mask, likeness, verdict, LIMITS, VERDICTS } from './metrics.mjs';
 import { matrix } from './matrix.mjs';
 
@@ -122,6 +122,17 @@ test('config round trip and names', () => {
   assert.equal(normalise({ lib: 'maplibre-gl', v: '6.9.0' }).rtl, 'none');
   assert.equal(normalise({ lib: 'leaflet', v: '1.9.4', delivery: 'glyphs' }).delivery, 'local');
   assert.equal(configId(c), 'maplibregl_5.23.0_noto-sans-arabic_glyphs_rtlplugin_halo1.01_wrap7_inline');
+});
+
+test('the plugin version: the usual one stays out of names, another one is named', () => {
+  const usual = normalise({ lib: 'maplibre-gl', v: '5.23.0', plugin: '0.3.0' });
+  assert.equal(usual.plugin, 'auto'); assert.equal(pluginVersion(usual), '0.3.0');
+  assert.equal(pluginVersion(normalise({ lib: 'mapbox-gl', v: '1.13.3' })), '0.2.3');
+  assert.equal(pluginVersion(normalise({ lib: 'maplibre-gl', v: '6.23.1' })), null);
+  const c = parseConfig('?v=5.23.0&plugin=1.0.0&halo=2');
+  assert.equal(pluginVersion(c), '1.0.0'); assert.deepEqual(parseConfig(`?${toQuery(c)}`), c);
+  assert.equal(configId(c), 'maplibregl_5.23.0_noto-sans-arabic_glyphs_rtlplugin1.0.0_halo2_nowrap_ar');
+  assert.equal(parseConfig('?v=5.23.0&plugin=9.9.9').plugin, 'auto');
 });
 
 test('abilities follow the release history', () => {
@@ -249,6 +260,32 @@ test('stored results cover the matrix, and every drawn sheet has its picture', (
     assert.ok(fs.existsSync(path.join(ROOT, 'docs/results/shots', `${s.id}.png`)), `no picture for ${s.id}`);
     for (const l of s.labels) assert.equal(l.verdict, verdict(l), `${s.id} ${l.slug}: stored verdict does not follow from the stored measures`);
   }
+});
+
+test('the plugin table of the guide says what the stored sheets say', () => {
+  const guide = fs.readFileSync(path.join(ROOT, 'GUIDE.md'), 'utf8').split('### Which version of the plugin')[1].split('\n## ')[0];
+  const stored = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/results/results.json'), 'utf8')).sheets;
+  const rows = guide.split('\n').filter(l => /^\| Map(Libre|box) GL JS \d/.test(l)).map(l => l.split('|').slice(1, -1).map(x => x.trim()));
+  assert.equal(rows.length, 6);
+  for (const [name, ...cells] of rows) {
+    const lib = name.startsWith('Mapbox') ? 'mapbox-gl' : 'maplibre-gl', v = name.split(' ').pop();
+    ['0.2.3', '0.3.0', '0.4.0', '1.0.0'].forEach((plugin, i) => {
+      const s = stored.find(x => x.id === configId({ lib, v, rtl: 'plugin', plugin, halo: 2 }));
+      assert.equal(s.counts[s.verdict], 12, s.id);
+      assert.equal(cells[i].replaceAll('*', ''), s.verdict + (s.library_errors ? ', error reported' : ''), `${name}, plugin ${plugin}`);
+    });
+  }
+});
+
+test('the counts in the texts are those of the stored results', () => {
+  const sheets = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/results/results.json'), 'utf8')).sheets;
+  const drawn = sheets.filter(s => s.status === 'drawn'), ok = drawn.filter(s => s.verdict === 'ok').length;
+  const text = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\s+/g, ' ');
+  assert.ok(text('README.md').includes(`${sheets.length} sheets of twelve names, each with its picture. ${ok} are right in every name, ${drawn.length - ok} are not`));
+  const linux = JSON.parse(text('tests/verdicts-linux.json'));
+  const labels = Object.values(linux).reduce((n, x) => n + Object.keys(x).length, 0);
+  assert.ok(text('METHOD.md').includes(`${labels} labels on ${Object.keys(linux).length} of the ${sheets.length} sheets`));
+  for (const id of Object.keys(linux)) assert.ok(sheets.some(s => s.id === id), id);
 });
 
 console.log(process.exitCode ? 'unit checks FAILED' : `${passed} unit checks passed`);

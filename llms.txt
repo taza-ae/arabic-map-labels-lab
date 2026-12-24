@@ -9,10 +9,11 @@ Taza is a Dubai company that makes a free map of Dubai homes (https://taza.ae/) 
 
 - MapLibre GL JS 6.19.0 and later draws Arabic right with no plugin, given a font with Arabic Presentation Forms-B.
 - MapLibre GL JS shapes Arabic itself from 6.9.0. Versions up to 6.8.0 and Mapbox GL JS 1.13.3 need the mapbox-gl-rtl-text plugin; without it 12 of 12 names are wrong.
+- Plugin versions: 0.2.3, 0.3.0 and 0.4.0 work. 1.0.0 (October 2026) is an ES module and does not load through setRTLTextPlugin: 12 of 12 names stay wrong on MapLibre GL JS 4.7.1, 5.23.0, 5.24.2 and 6.8.0, and 12 of 12 are not drawn at all, with no error, on MapLibre GL JS 3.6.2 and Mapbox GL JS 1.13.3. Name the version in the address of the file.
 - MapLibre GL JS 5.24.0 to 6.18.0 cuts Arabic words at the joins when text-halo-width is a constant of 1 px or less (issue #8949, fixed in 6.19.0). A halo of 1.01 px or no halo avoids it. 5.24.2, the last 5.x release, still has the fault.
 - Fonts, forms carried out of 141: Noto Sans Arabic, Noto Naskh Arabic, Vazirmatn 140; Cairo, Tajawal 89; Readex Pro 0. Only the first three drew every name right from glyph files.
 - OpenLayers 10.11.0 and Leaflet 1.9.4 draw Arabic names right. A label "Arabic (English)" needs its direction: U+2067 ... U+2069 around the text, or a right-to-left page.
-- deck.gl 9.4.3 TextLayer does not shape Arabic: 12 of 12 names wrong. Shaping the text first with the plugin's applyArabicShaping and processBidirectionalText made 12 of 12 right.
+- deck.gl 9.4.3 TextLayer does not shape Arabic: 12 of 12 names wrong. Shaping the text first with the plugin's applyArabicShaping and processBidirectionalText made 12 of 12 right, with plugin 0.2.3 and with 1.0.0.
 
 ## Files
 

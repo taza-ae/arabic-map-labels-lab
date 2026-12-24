@@ -16,8 +16,11 @@ The stage is drawn in three greys (background `#e2e2e2`, text `#161616`, halo `#
 pixel ratio 1, in Chromium with software WebGL, so the picture does not depend on a graphics card.
 
 The matrix is not every combination of every setting. It is a base line for each library version, then one setting
-changed at a time, plus the combinations where a known fault lives: 133 sheets, listed in
+changed at a time, plus the combinations where a known fault lives: 154 sheets, listed in
 [`tests/matrix.mjs`](tests/matrix.mjs).
+
+When a library cannot load the plugin version a sheet asks for, the map is drawn all the same, as a visitor would see it,
+and the library's own message is kept with the result.
 
 ## 2. The reference
 
@@ -93,9 +96,9 @@ presentation forms of each font, and tests the measures and the verdict rules on
 ## 6. Limits of the method
 
 - The reference is Chromium's text. A fault that Chromium itself has would pass unseen.
-- The stored pictures and verdicts were made on macOS. Chromium draws text a little differently on Linux, and 30
-  labels on 16 of the 133 sheets get another verdict there. All 30 have a 2 px halo. For 26 only the kind or degree of the
-  fault changes; four move between "ok" and "flaw". They are listed one by one in `tests/verdicts-linux.json`. The
+- The stored pictures and verdicts were made on macOS. Chromium draws text a little differently on Linux, and 31
+  labels on 17 of the 154 sheets get another verdict there. All 31 have a 2 px halo. For 26 only the kind or degree of the
+  fault changes; five move between "ok" and "flaw". They are listed one by one in `tests/verdicts-linux.json`. The
   picture check in CI runs on Linux, accepts exactly those verdicts and fails on any other difference. Run
   `--update` on macOS.
 - Software WebGL at pixel ratio 1 is the hardest case for thin strokes. On a phone screen at ratio 3 a thin halo
