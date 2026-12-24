@@ -1,0 +1,23 @@
+{
+  "name": "arabic-map-labels-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser test stand for Arabic and mixed Arabic/English place labels in web map libraries",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "build:labels": "python3 tools/build_labels.py",
+    "build:glyphs": "node tools/build_glyphs.mjs",
+    "test": "node tests/unit.mjs && node tests/run.mjs",
+    "test:unit": "node tests/unit.mjs",
+    "results": "node tests/run.mjs --update"
+  },
+  "devDependencies": {
+    "marked": "18.4.4",
+    "opentype.js": "1.3.4",
+    "pbf": "4.0.1",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
+  }
+}
