@@ -4,6 +4,8 @@
 
 # Arabic map labels lab
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25604583.svg)](https://doi.org/10.5281/zenodo.25604583)
+
 **See which web map libraries draw Arabic place names right, and which break them.** The stand draws twelve official
 place names of Dubai, in Arabic and in Arabic with English, with MapLibre GL JS, Mapbox GL JS 1.x, OpenLayers, Leaflet
 and deck.gl, and compares every label with the same text drawn by the browser.
@@ -11,6 +13,8 @@ and deck.gl, and compares every label with the same text drawn by the browser.
 Taza is a Dubai company that makes a free map of Dubai homes and publishes open data and tools about the city.
 **[Open the map of Dubai homes](https://taza.ae/)** · [Open the stand](https://taza-ae.github.io/arabic-map-labels-lab/) ·
 [How to get Arabic labels right](GUIDE.md) · [All results](RESULTS.md)
+
+**Also on:** [Zenodo](https://doi.org/10.5281/zenodo.25604583)
 
 ## What breaks, in one picture
 
@@ -135,6 +139,7 @@ version, since the answer changes with it, and credit Taza (https://taza.ae).
   title        = {Arabic map labels lab: how web map libraries draw Arabic place names},
   year         = {2026},
   howpublished = {\url{https://github.com/taza-ae/arabic-map-labels-lab}},
+  doi          = {10.5281/zenodo.25604583},
   note         = {Source: Taza (https://taza.ae), arabic-map-labels-lab}
 }
 ```
