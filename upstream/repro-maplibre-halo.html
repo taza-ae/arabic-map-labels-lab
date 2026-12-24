@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>maplibre-gl 6.18.0: Arabic label reproduction</title>
+<style>
+  @font-face { font-family: "Noto Sans Arabic"; src: url("https://taza-ae.github.io/arabic-map-labels-lab/fonts/NotoSansArabic-Regular.ttf"); }
+  @font-face { font-family: "Noto Sans"; src: url("https://taza-ae.github.io/arabic-map-labels-lab/fonts/NotoSans-Regular.ttf"); }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  #map { position: relative; width: 600px; height: 69px; background: #e2e2e2; }
+  .ref { width: 600px; box-sizing: border-box; unicode-bidi: plaintext; text-align: center; padding: 8px 16px; font: 30px/1.4 'Noto Sans Arabic', 'Noto Sans'; white-space: pre-line; }
+  p { margin: 8px 16px; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.18.0/dist/maplibre-gl.css">
+</head>
+<body>
+<p>Top: maplibre-gl 6.18.0. Bottom: the same text drawn by the browser in the same font file.</p>
+<div id="map"></div>
+<div class="ref">البرشاء الاولى</div>
+<script type="module">
+  import * as maplibregl from 'https://cdn.jsdelivr.net/npm/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+  const style = {
+   "version": 8,
+   "metadata": {
+    "lab:library": "maplibre-gl@6.18.0",
+    "lab:right-to-left-plugin": "not loaded",
+    "lab:view": {
+     "center": [
+      55.27,
+      25.2
+     ],
+     "zoom": 10,
+     "width": 600,
+     "height": 69
+    },
+    "lab:made-with": "https://taza-ae.github.io/arabic-map-labels-lab/"
+   },
+   "glyphs": "https://taza-ae.github.io/arabic-map-labels-lab/glyphs/{fontstack}/{range}.pbf",
+   "sources": {
+    "labels": {
+     "type": "geojson",
+     "data": {
+      "type": "FeatureCollection",
+      "features": [
+       {
+        "type": "Feature",
+        "properties": {
+         "name": "البرشاء الاولى"
+        },
+        "geometry": {
+         "type": "Point",
+         "coordinates": [
+          55.27,
+          25.2
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "layers": [
+    {
+     "id": "background",
+     "type": "background",
+     "paint": {
+      "background-color": "#e2e2e2"
+     }
+    },
+    {
+     "id": "labels",
+     "type": "symbol",
+     "source": "labels",
+     "layout": {
+      "text-field": [
+       "get",
+       "name"
+      ],
+      "text-font": [
+       "Noto Sans Arabic Regular"
+      ],
+      "text-size": 30,
+      "text-max-width": 100,
+      "text-line-height": 1.2,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+     },
+     "paint": {
+      "text-color": "#161616",
+      "text-halo-color": "#ffffff",
+      "text-halo-width": 1
+     }
+    }
+   ]
+  };
+  new maplibregl.Map({ container: 'map', center: [55.27,25.2], zoom: 10, interactive: false, fadeDuration: 0, style });
+</script>
+</body>
+</html>

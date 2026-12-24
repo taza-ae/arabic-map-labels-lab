@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>deck.gl 9.4.3: Arabic label reproduction</title>
+<style>
+  @font-face { font-family: "Noto Sans Arabic"; src: url("https://taza-ae.github.io/arabic-map-labels-lab/fonts/NotoSansArabic-Regular.ttf"); }
+  @font-face { font-family: "Noto Sans"; src: url("https://taza-ae.github.io/arabic-map-labels-lab/fonts/NotoSans-Regular.ttf"); }
+  body { margin: 0; font: 14px system-ui, sans-serif; }
+  #map { position: relative; width: 600px; height: 69px; background: #e2e2e2; }
+  .ref { width: 600px; box-sizing: border-box; unicode-bidi: plaintext; text-align: center; padding: 8px 16px; font: 30px/1.4 'Noto Sans Arabic', 'Noto Sans'; white-space: pre-line; }
+  p { margin: 8px 16px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/deck.gl@9.4.3/dist.min.js"></script>
+</head>
+<body>
+<p>Top: deck.gl 9.4.3. Bottom: the same text drawn by the browser in the same font file.</p>
+<div id="map"></div>
+<div class="ref">البرشاء الاولى</div>
+<script type="module">
+  await document.fonts.load('30px "Noto Sans Arabic"', 'ا');
+  const items = [
+ {
+  "text": "البرشاء الاولى",
+  "x": 300,
+  "y": 34.5
+ }
+];
+  new deck.Deck({
+    parent: document.getElementById('map'), width: 600, height: 69,
+    views: new deck.OrthographicView({ flipY: true }),
+    initialViewState: { target: [300, 34.5, 0], zoom: 0 },
+    layers: [new deck.TextLayer({
+      id: 'labels', data: items, getPosition: d => [d.x, d.y], getText: d => d.text,
+      getSize: 30, getColor: [22, 22, 22], fontFamily: "'Noto Sans Arabic', 'Noto Sans'",
+      characterSet: 'auto', fontSettings: { sdf: true }, outlineWidth: 2, outlineColor: [255, 255, 255],
+    })],
+  });
+</script>
+</body>
+</html>
