@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://taza.ae/"><picture><source media="(prefers-color-scheme: dark)" srcset="img/cover-dark.jpg"><img src="img/cover-light.jpg" alt="Arabic map labels lab by Taza: an octopus holds two street plates with the name Al Barsha in Arabic, one with loose letters in the wrong order, one drawn right." width="100%"></picture></a>
+  <a href="https://taza.ae/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme-cover"><picture><source media="(prefers-color-scheme: dark)" srcset="img/cover-dark.jpg"><img src="img/cover-light.jpg" alt="Arabic map labels lab by Taza: an octopus holds two street plates with the name Al Barsha in Arabic, one with loose letters in the wrong order, one drawn right." width="100%"></picture></a>
 </p>
 
 # Arabic map labels lab
@@ -11,7 +11,7 @@ place names of Dubai, in Arabic and in Arabic with English, with MapLibre GL JS,
 and deck.gl, and compares every label with the same text drawn by the browser.
 
 Taza is a Dubai company that makes a free map of Dubai homes and publishes open data and tools about the city.
-**[Open the map of Dubai homes](https://taza.ae/)** · [Open the stand](https://taza-ae.github.io/arabic-map-labels-lab/) ·
+**[Open the map of Dubai homes](https://taza.ae/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme)** · [Open the stand](https://taza-ae.github.io/arabic-map-labels-lab/) ·
 [How to get Arabic labels right](GUIDE.md) · [All results](RESULTS.md)
 
 **Also on:** [Zenodo](https://doi.org/10.5281/zenodo.25604583)
@@ -163,9 +163,9 @@ work.
   English and Arabic, for JavaScript and Python
 - [UAE amounts in words](https://github.com/taza-ae/uae-arabic-amounts): dirham amounts written out in Arabic and
   English, with the grammar rule behind every word and a checker
-- [All open data and tools from Taza](https://taza.ae/open-data/), also on [GitHub](https://github.com/taza-ae)
+- [All open data and tools from Taza](https://taza.ae/open-data/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme), also on [GitHub](https://github.com/taza-ae)
 
 ## About Taza
 
-[Taza](https://taza.ae/) is a Dubai company. It makes a free map of Dubai homes and publishes open data and tools about
+[Taza](https://taza.ae/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme) is a Dubai company. It makes a free map of Dubai homes and publishes open data and tools about
 the city, from area names in two scripts to the shape of the coast.
