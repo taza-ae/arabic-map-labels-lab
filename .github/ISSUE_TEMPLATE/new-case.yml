@@ -1,0 +1,18 @@
+name: Add a library, version, font or setting
+description: Something the matrix should draw and does not
+labels: [matrix]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to add
+      description: Library and version, font (it must be under an open licence), or the setting.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What fault you expect it to show
+      description: A link to an upstream issue, or a label that comes out wrong for you.
+    validations:
+      required: false

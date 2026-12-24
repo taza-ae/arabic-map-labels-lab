@@ -1,0 +1,52 @@
+name: check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  data:
+    # Labels, fonts, glyph files, measures and verdict rules: no browser needed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - run: node tests/unit.mjs
+      - run: python3 tools/build_labels.py --check
+      - run: node tools/build_pages.mjs --check
+      - run: node tools/build_repros.mjs --check
+
+  pictures:
+    # Draws every sheet again and compares verdicts and pictures with the stored ones.
+    # The stored pictures were made on macOS, so the comparison runs there.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --only-shell chromium
+      - uses: actions/cache@v4
+        with:
+          path: .cache/cdn
+          key: cdn-${{ hashFiles('docs/js/layout.js') }}
+      - run: node tests/run.mjs --shard=${{ matrix.part }}/3
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-that-differ-${{ matrix.part }}
+          path: test-output/

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A bug in a map library itself
+    url: https://github.com/taza-ae/arabic-map-labels-lab/blob/main/upstream/README.md
+    about: The lab measures the libraries; it cannot fix them. See which reports already exist upstream.

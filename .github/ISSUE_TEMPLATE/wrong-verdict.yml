@@ -1,0 +1,24 @@
+name: A verdict looks wrong
+description: The lab calls a label ok that is broken, or broken that is fine
+labels: [verdict]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to the combination
+      description: Use "Copy link to this combination" on the stand, or give the sheet id from the results list.
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Which place name
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What you see and what the lab says
+      description: A screenshot helps. Say which browser and system if you drew it yourself.
+    validations:
+      required: true
