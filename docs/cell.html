@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Arabic map labels lab: one sheet</title>
+<style>
+  html, body { margin: 0; background: #e2e2e2; }
+  #stage { position: relative; overflow: hidden; }
+  #note { font: 14px/1.4 system-ui, sans-serif; color: #5b2a1e; padding: 12px; display: none; }
+  .lab-icon { background: none; border: 0; }
+  .lab-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: pre; text-align: center; }
+  .leaflet-container { background: transparent; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="note"></div>
+<script type="module">
+import { parseConfig } from './js/layout.js';
+import { loadLabels, renderSheet } from './js/render.js';
+
+const cfg = parseConfig(location.search);
+const state = window.__lab = { done: false, error: null, unsupported: null, errors: [] };
+const note = (t) => { const n = document.getElementById('note'); n.textContent = t; n.style.display = 'block'; };
+try {
+  const out = await renderSheet(document.getElementById('stage'), cfg, await loadLabels());
+  Object.assign(state, { cfg: out.cfg, geo: out.geo, items: out.items, errors: out.errors, unsupported: out.unsupported || null, style: out.style || null });
+  if (out.unsupported) note(out.unsupported);
+} catch (e) {
+  state.error = String((e && e.message) || e);
+  note(`Could not draw this sheet: ${state.error}`);
+}
+state.done = true;
+parent.postMessage({ lab: 'done', id: new URLSearchParams(location.search).get('frame'), geo: state.geo, error: state.error, unsupported: state.unsupported, errors: state.errors }, '*');
+</script>
+</body>
+</html>
