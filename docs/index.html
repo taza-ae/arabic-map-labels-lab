@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Arabic map labels lab: how web map libraries draw Arabic place names</title>
+<meta name="description" content="An open test stand: MapLibre GL JS, Mapbox GL JS, OpenLayers, Leaflet and deck.gl draw real Arabic and English place names of Dubai, next to the browser's own text. See which versions, fonts, halo widths and settings come out right, and copy a minimal reproduction for a bug report.">
+<link rel="canonical" href="https://taza-ae.github.io/arabic-map-labels-lab/">
+<meta property="og:title" content="Arabic map labels lab">
+<meta property="og:description" content="How web map libraries draw Arabic and mixed Arabic/English place names, and where they break. Tested on the place names of Dubai.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://taza-ae.github.io/arabic-map-labels-lab/social.png">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><a href="https://taza.ae/?utm_source=github&utm_medium=pages&utm_campaign=arabic-map-labels-lab">taza<span>.</span>ae</a><span>open test stand</span></div>
+  <h1>Arabic map labels lab</h1>
+  <span class="ar" lang="ar" dir="rtl">مختبر الأسماء العربية على الخرائط</span>
+  <p class="lead">Web map libraries draw their own text, and Arabic is where that goes wrong: letters that do not join, words that read backwards, halos that cut a word into pieces. This stand draws the official Arabic and English names of places in Dubai with each library and setting, next to the same text drawn by the browser itself.</p>
+  <nav class="jump" aria-label="On this page"><a href="#try">Try a combination</a><a href="#results">Which combinations work</a><a href="guide.html">How to get Arabic labels right</a><a href="https://github.com/taza-ae/arabic-map-labels-lab">Source on GitHub</a></nav>
+</div></header>
+<main>
+<section id="try" aria-labelledby="try-h">
+  <h2 id="try-h">Try a combination</h2>
+  <p class="lead">Pick a library, a version and how the letters reach the map. The first panel is what the library draws; the second is the browser's own text in the same font file, which is what a correct label looks like.</p>
+  <form class="controls" id="controls" onsubmit="return false">
+    <div><label for="c-lib">Library</label><select id="c-lib"></select></div>
+    <div><label for="c-v">Version</label><select id="c-v"></select></div>
+    <div><label for="c-font">Font</label><select id="c-font"></select></div>
+    <div><label for="c-delivery">Where glyphs come from</label><select id="c-delivery"></select></div>
+    <div><label for="c-rtl">Right-to-left plugin</label><select id="c-rtl"></select></div>
+    <div><label for="c-dir">Base direction</label><select id="c-dir"></select></div>
+    <div><label for="c-halo">Halo width, px</label><input id="c-halo" type="number" min="0" max="6" step="0.01" inputmode="decimal"></div>
+    <div><label for="c-wrap">Line wrap</label><select id="c-wrap"></select></div>
+    <div><label for="c-text">Label text</label><select id="c-text"></select></div>
+    <div><label for="c-labels">Place name</label><select id="c-labels"></select></div>
+    <div><label for="c-size">Text size, px</label><input id="c-size" type="number" min="10" max="48" step="1" inputmode="numeric"></div>
+  </form>
+  <p class="hint" id="hint" role="status" aria-live="polite"></p>
+  <div class="panes" id="panes">
+    <div class="pane"><h3><span id="pane-lib">Library</span><small id="pane-state"></small></h3><div class="frame"><iframe id="f-lib" title="Labels drawn by the chosen library" loading="lazy"></iframe></div></div>
+    <div class="pane"><h3><span>The browser's own text (reference)</span><small>same font file, same size</small></h3><div class="frame"><iframe id="f-ref" title="The same labels drawn by the browser" loading="lazy"></iframe></div></div>
+  </div>
+  <div class="actions">
+    <button id="copy-style" type="button">Copy minimal style JSON</button>
+    <button id="copy-page" type="button" class="quiet">Copy one-file repro page</button>
+    <button id="copy-link" type="button" class="quiet">Copy link to this combination</button>
+    <span id="copied" role="status" aria-live="polite"></span>
+  </div>
+</section>
+
+<section id="results" aria-labelledby="res-h">
+  <h2 id="res-h">Which combinations work</h2>
+  <p class="lead" id="res-lead">Every row is one sheet of twelve place names, drawn in headless Chromium and measured against the browser's own text. The verdict is computed, not judged by eye; the picture is the evidence.</p>
+  <ul class="legend" id="legend" aria-label="Verdicts"></ul>
+  <div id="grid"></div>
+  <div id="groups"><p class="hint">Loading the results…</p></div>
+</section>
+
+<section id="guide" aria-labelledby="guide-h">
+  <h2 id="guide-h">The short version</h2>
+  <div class="guide" id="guide-short"></div>
+</section>
+</main>
+<footer><div class="in">
+  <p>Made by <a href="https://taza.ae/?utm_source=github&utm_medium=pages&utm_campaign=arabic-map-labels-lab">Taza</a>, a free map of homes in Dubai, where every place has an Arabic and an English name. Code under the MIT licence, text and pictures under CC BY 4.0. Credit: <code>Source: Taza (https://taza.ae), arabic-map-labels-lab</code>.</p>
+  <p>Place names: Dubai Land Department and Dubai Municipality open data, through <a href="https://github.com/taza-ae/dubai-area-names">taza-ae/dubai-area-names</a>. Fonts: SIL Open Font License. The lab is not affiliated with any of the libraries it tests.</p>
+</div></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
