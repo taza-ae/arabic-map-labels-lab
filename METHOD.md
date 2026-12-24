@@ -93,9 +93,11 @@ presentation forms of each font, and tests the measures and the verdict rules on
 ## 6. Limits of the method
 
 - The reference is Chromium's text. A fault that Chromium itself has would pass unseen.
-- The stored pictures were made on macOS. Chromium sets canvas text a little bolder there than on Linux, which the
-  boldness matching absorbs for the verdicts, but pictures from another system are not expected to match pixel for
-  pixel; the check compares them as ink for that reason. The picture check in CI runs on a macOS runner.
+- The stored pictures and verdicts were made on macOS. Chromium draws text a little differently on Linux, and 30
+  labels on 16 of the 133 sheets get another verdict there. All 30 have a 2 px halo. For 26 only the kind or degree of the
+  fault changes; four move between "ok" and "flaw". They are listed one by one in `tests/verdicts-linux.json`. The
+  picture check in CI runs on Linux, accepts exactly those verdicts and fails on any other difference. Run
+  `--update` on macOS.
 - Software WebGL at pixel ratio 1 is the hardest case for thin strokes. On a phone screen at ratio 3 a thin halo
   fault is smaller in millimetres, not absent.
 - One size (30 px) and one weight (Regular) of each font are drawn.

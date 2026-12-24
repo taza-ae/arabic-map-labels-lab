@@ -1,0 +1,64 @@
+{
+ "maplibregl_6.23.1_cairo_glyphs_noplugin_halo2_nowrap_ar": {
+  "al-layan1": "wrong"
+ },
+ "maplibregl_6.23.1_cairo_font-faces_noplugin_halo2_nowrap_ar": {
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_6.23.1_cairo_local_noplugin_halo2_nowrap_ar": {
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_5.23.0_cairo_glyphs_rtlplugin_halo2_nowrap_ar": {
+  "al-layan1": "wrong"
+ },
+ "maplibregl_5.23.0_cairo_local_rtlplugin_halo2_nowrap_ar": {
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_6.23.1_tajawal_font-faces_noplugin_halo2_nowrap_ar": {
+  "hadaeq-sheikh-mohammed-bin-rashid": "flaw"
+ },
+ "maplibregl_6.23.1_tajawal_local_noplugin_halo2_nowrap_ar": {
+  "hadaeq-sheikh-mohammed-bin-rashid": "flaw"
+ },
+ "maplibregl_5.23.0_tajawal_local_rtlplugin_halo2_nowrap_ar": {
+  "hadaeq-sheikh-mohammed-bin-rashid": "flaw",
+  "business-bay": "cut"
+ },
+ "maplibregl_6.23.1_readex-pro_font-faces_noplugin_halo2_nowrap_ar": {
+  "al-barsha-first": "flaw",
+  "emirates-hills-fourth": "gaps",
+  "madinat-hind-4": "gaps",
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_6.23.1_readex-pro_local_noplugin_halo2_nowrap_ar": {
+  "al-barsha-first": "flaw",
+  "emirates-hills-fourth": "gaps",
+  "madinat-hind-4": "gaps",
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_5.23.0_readex-pro_local_rtlplugin_halo2_nowrap_ar": {
+  "al-barsha-first": "flaw",
+  "emirates-hills-fourth": "gaps",
+  "madinat-hind-4": "gaps",
+  "al-layan1": "flaw",
+  "al-souq-al-kabeer-deira": "gaps"
+ },
+ "maplibregl_6.8.0_readex-pro_font-faces_rtlplugin_halo2_nowrap_ar": {
+  "al-barsha-first": "flaw",
+  "emirates-hills-fourth": "gaps",
+  "madinat-hind-4": "gaps",
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_6.8.0_cairo_font-faces_rtlplugin_halo2_nowrap_ar": {
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "maplibregl_6.23.1_cairo_font-faces_noplugin_halo2_nowrap_inline": {
+  "al-souq-al-kabeer-deira": "flaw"
+ },
+ "deckgl_9.4.3_noto-sans-arabic_local_rtlplugin_halo2_nowrap_inline": {
+  "jabal-ali-first": "ok"
+ },
+ "deckgl_9.4.3_cairo_local_rtlplugin_halo2_nowrap_ar": {
+  "al-souq-al-kabeer-deira": "flaw"
+ }
+}

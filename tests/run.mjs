@@ -33,6 +33,10 @@ const byGroup = matrix().some(s => s.group === only);
 const sheets = matrix().filter(s => !only || (byGroup ? s.group === only : s.id.includes(only)))
   .filter((_, i, all) => Math.floor(i * parts / all.length) + 1 === part);
 const stored = fs.existsSync(RESULTS) ? JSON.parse(fs.readFileSync(RESULTS, 'utf8')) : { sheets: [] };
+// The stored verdicts were measured on macOS. The browser's own text, which every label is
+// compared with, is drawn a little differently on Linux; the labels that get another
+// verdict there are listed one by one, and any other difference fails.
+const onLinux = process.platform === 'linux' ? JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/verdicts-linux.json'), 'utf8')) : {};
 const before = new Map(stored.sheets.map(s => [s.id, s]));
 
 function summarise(labels) {
@@ -95,6 +99,8 @@ function compare(rec, png) {
   if (rec.status !== 'drawn' || old.status !== 'drawn') return out;
   rec.labels.forEach((l, i) => {
     const o = old.labels[i];
+    const known = (onLinux[rec.id] || {})[l.slug];
+    if (known) { if (known !== l.verdict) out.push(`${l.slug}: verdict ${l.verdict}, on Linux ${known} is expected`); return; }
     if (o && o.verdict !== l.verdict && sameMeasures(o, l)) { drift.push(`${rec.id} ${l.slug}: ${o.verdict} -> ${l.verdict}`); return; }
     if (!o || o.verdict !== l.verdict) out.push(`${l.slug}: verdict ${l.verdict}, stored ${o ? o.verdict : 'none'} (precision ${l.precision}, recall ${l.recall}, pieces ${l.parts_map}:${l.parts_ref})`);
   });
