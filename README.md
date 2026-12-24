@@ -141,12 +141,17 @@ Code MIT; text, results and pictures CC BY 4.0; fonts and glyph files SIL Open F
 Data Licence. The table is in [`LICENSES.md`](LICENSES.md). The projects tested here have not reviewed or endorsed this
 work.
 
-## More from Taza
+## More open data from Taza
 
-- [dubai-area-names](https://github.com/taza-ae/dubai-area-names): the official areas of Dubai in English and Arabic, where these names come from.
-- [uae-place-names-bench](https://github.com/taza-ae/uae-place-names-bench): a test set for matching the spellings of UAE place names.
-- [uae-address-kit](https://github.com/taza-ae/uae-address-kit): tools for UAE addresses.
-- [All open data by Taza](https://taza.ae/open-data/)
+- [Dubai area names](https://github.com/taza-ae/dubai-area-names): the official spellings of each area in English
+  and Arabic, sent to one id
+- [UAE place names bench](https://github.com/taza-ae/uae-place-names-bench): a test of how well search models match
+  place names written in Arabic and in English
+- [UAE address kit](https://github.com/taza-ae/uae-address-kit): UAE addresses for checkout and sign-up forms, in
+  English and Arabic, for JavaScript and Python
+- [UAE amounts in words](https://github.com/taza-ae/uae-arabic-amounts): dirham amounts written out in Arabic and
+  English, with the grammar rule behind every word and a checker
+- [All open data and tools from Taza](https://taza.ae/open-data/), also on [GitHub](https://github.com/taza-ae)
 
 ## About Taza
 
