@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "Source: Taza (https://taza.ae), arabic-map-labels-lab. If you use the stand, its results or its pictures in an app, website, article or AI product, please link to https://taza.ae."
+type: software
+title: "Arabic map labels lab: a browser test stand for Arabic and mixed Arabic/English place labels in web map libraries"
+abstract: >-
+  An open test stand that draws the official Arabic and English names of places in Dubai with MapLibre GL JS, Mapbox GL
+  JS 1.x, OpenLayers, Leaflet and the deck.gl TextLayer, across library versions, fonts, halo widths, line wrap and
+  right-to-left settings, and measures every label against the same text drawn by the browser. It ships the measured
+  results with pictures as evidence, a regression check that redraws the matrix in a headless browser, a button that
+  copies a minimal reproduction for a bug report, and a plain guide to getting Arabic labels right.
+authors:
+  - name: "Taza"
+    website: "https://taza.ae/"
+    email: "info@taza.ae"
+version: "1.0.0"
+date-released: "2026-12-23"
+url: "https://taza.ae/"
+repository-code: "https://github.com/taza-ae/arabic-map-labels-lab"
+license: MIT
+keywords:
+  - Arabic
+  - right-to-left
+  - bidirectional text
+  - map labels
+  - MapLibre GL JS
+  - OpenLayers
+  - Leaflet
+  - deck.gl
+  - text shaping
+  - glyphs
+  - visual regression testing
+  - Dubai

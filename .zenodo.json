@@ -1,0 +1,29 @@
+{
+  "title": "Arabic map labels lab: a browser test stand for Arabic and mixed Arabic/English place labels in web map libraries",
+  "upload_type": "software",
+  "description": "<p>An open test stand that draws the official Arabic and English names of places in Dubai with MapLibre GL JS, Mapbox GL JS 1.x, OpenLayers, Leaflet and the deck.gl TextLayer, across library versions, fonts, halo widths, line wrap and right-to-left settings, and measures every label against the same text drawn by the browser. It ships the measured results with pictures as evidence, a regression check that redraws the matrix in a headless browser, a button that copies a minimal reproduction for a bug report, and a plain guide to getting Arabic labels right.</p><p>Source: Taza (<a href=\"https://taza.ae\">https://taza.ae</a>), arabic-map-labels-lab.</p>",
+  "creators": [
+    {
+      "name": "Taza"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "keywords": [
+    "Arabic",
+    "right-to-left",
+    "bidirectional text",
+    "map labels",
+    "MapLibre GL JS",
+    "OpenLayers",
+    "Leaflet",
+    "deck.gl",
+    "text shaping",
+    "visual regression testing",
+    "Dubai"
+  ],
+  "related_identifiers": [
+    {"identifier": "https://github.com/taza-ae/dubai-area-names", "relation": "references", "scheme": "url"}
+  ]
+}

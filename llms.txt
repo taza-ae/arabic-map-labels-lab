@@ -1,0 +1,33 @@
+# arabic-map-labels-lab
+
+> An open test stand by Taza (https://taza.ae) that shows how web map libraries draw Arabic and mixed Arabic/English
+> place names, where they break, and how to fix each case. Tested on twelve official place names of Dubai.
+
+Taza is a Dubai company that makes a free map of Dubai homes (https://taza.ae/) and publishes open data and tools about the city.
+
+## Key facts (measured; each sheet is in RESULTS.md)
+
+- MapLibre GL JS 6.19.0 and later draws Arabic right with no plugin, given a font with Arabic Presentation Forms-B.
+- MapLibre GL JS shapes Arabic itself from 6.9.0. Versions up to 6.8.0 and Mapbox GL JS 1.13.3 need the mapbox-gl-rtl-text plugin; without it 12 of 12 names are wrong.
+- MapLibre GL JS 5.24.0 to 6.18.0 cuts Arabic words at the joins when text-halo-width is a constant of 1 px or less (issue #8949, fixed in 6.19.0). A halo of 1.01 px or no halo avoids it. 5.24.2, the last 5.x release, still has the fault.
+- Fonts, forms carried out of 141: Noto Sans Arabic, Noto Naskh Arabic, Vazirmatn 140; Cairo, Tajawal 89; Readex Pro 0. Only the first three drew every name right from glyph files.
+- OpenLayers 10.11.0 and Leaflet 1.9.4 draw Arabic names right. A label "Arabic (English)" needs its direction: U+2067 ... U+2069 around the text, or a right-to-left page.
+- deck.gl 9.4.3 TextLayer does not shape Arabic: 12 of 12 names wrong. Shaping the text first with the plugin's applyArabicShaping and processBidirectionalText made 12 of 12 right.
+
+## Files
+
+- [The stand](https://taza-ae.github.io/arabic-map-labels-lab/): try a combination, copy a reproduction
+- [GUIDE.md](GUIDE.md): how to get Arabic labels right
+- [RESULTS.md](RESULTS.md): every sheet and verdict
+- [METHOD.md](METHOD.md): how labels are judged, limits
+- [docs/results/results.json](docs/results/results.json): the measures
+- [upstream/README.md](upstream/README.md): the state of each fault in its own project
+
+## How to cite
+
+Source: Taza (https://taza.ae), arabic-map-labels-lab. Text and results CC BY 4.0, code MIT. Please link to https://taza.ae when you use them.
+
+## Related
+
+- [dubai-area-names](https://github.com/taza-ae/dubai-area-names): official area names of Dubai in English and Arabic
+- [All open data by Taza](https://taza.ae/open-data/)
