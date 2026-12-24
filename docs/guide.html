@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How to get Arabic labels right on a web map</title>
+<meta name="description" content="A plain guide for map developers: what MapLibre GL JS, OpenLayers, Leaflet and deck.gl need to draw Arabic and mixed Arabic/English labels correctly, with measured evidence.">
+<link rel="canonical" href="https://taza-ae.github.io/arabic-map-labels-lab/guide.html">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand"><a href="https://taza.ae/?utm_source=github&utm_medium=pages&utm_campaign=arabic-map-labels-lab">taza<span>.</span>ae</a><span><a href="./">Arabic map labels lab</a></span></div>
+  <h1>How to get Arabic labels right on a web map</h1>
+  <nav class="jump" aria-label="Lab"><a href="./#try">Try a combination</a><a href="./#results">Which combinations work</a><a href="https://github.com/taza-ae/arabic-map-labels-lab">Source on GitHub</a></nav>
+</div></header>
+<main><article class="prose">
+<p>A plain guide for people who put Arabic or mixed Arabic and English place names on a map in the browser. Every claim
+below was measured on the <a href="https://taza-ae.github.io/arabic-map-labels-lab/">stand</a> with twelve official place names of
+Dubai; the sheets are listed in <a href="https://github.com/taza-ae/arabic-map-labels-lab/blob/main/RESULTS.md"><code>RESULTS.md</code></a> and the way they are judged is in <a href="https://github.com/taza-ae/arabic-map-labels-lab/blob/main/METHOD.md"><code>METHOD.md</code></a>.
+Versions are the ones on npm on 23 December 2026.</p>
+<h2>The short version</h2><div id="short">
+<ol>
+<li><strong>MapLibre GL JS 6.19.0 or later needs nothing extra.</strong> Arabic is shaped and ordered by the library itself from
+6.9.0, and the halo fault described below is fixed in 6.19.0.</li>
+<li><strong>On MapLibre GL JS before 6.9.0, and on Mapbox GL JS 1.x, load the right-to-left text plugin</strong> before the map
+draws. Without it every Arabic name comes out as separate letters in the wrong order.</li>
+<li><strong>From MapLibre GL JS 5.24.0 to 6.18.0, do not use a constant <code>text-halo-width</code> of 1 px or less</strong> on Arabic
+labels: the halo of each letter is painted over its neighbour and cuts the word. Use a halo wider than 1 px or no
+halo. The 5.x line still has the fault in its last release, 5.24.2.</li>
+<li><strong>Check the font before you blame the library.</strong> A map that draws from glyph files can only use the letter shapes
+that have their own Unicode code points (Arabic Presentation Forms-B). Noto Sans Arabic, Noto Naskh Arabic and
+Vazirmatn carry them; Cairo and Tajawal carry about two thirds; Readex Pro carries none and draws nothing.</li>
+<li><strong>If the Latin letters come from a second font, build the glyph stack with a tool that puts both fonts on one
+baseline.</strong> A stack made the node-fontnik way sets &quot;Arabic (English)&quot; at two different heights.</li>
+<li><strong>In OpenLayers and Leaflet, tell a mixed label its direction.</strong> They take it from the page, so on an ordinary
+left-to-right page a name that starts in Arabic and ends in English is laid out from the left.</li>
+<li><strong>The deck.gl <code>TextLayer</code> does not shape Arabic.</strong> Pass the string through the right-to-left text plugin&#39;s two
+functions first, or draw Arabic labels with another layer.</li>
+</ol>
+</div><h2>1. Why maps get Arabic wrong at all</h2>
+<p>A browser sets Arabic with a shaping engine: it picks the form of each letter from its neighbours (isolated, initial,
+medial, final), joins them, builds ligatures such as lam-alef, and then orders the line with the Unicode bidirectional
+algorithm. A WebGL map does not use the browser&#39;s text. It draws one small picture per glyph from an atlas, so it must
+do the shaping and the ordering itself, or have a plugin do it, and then it must place glyph pictures so exactly that
+the joins meet.</p>
+<p>That gives five places where a label can break: the shaping, the order, the font&#39;s coverage, the placement of the
+glyph pictures, and whatever is painted around them. The sections below take them one at a time.</p>
+<h2>2. Shaping and order: the plugin, and when you no longer need it</h2>
+<table>
+<thead>
+<tr>
+<th>Library</th>
+<th>What it needs</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MapLibre GL JS 6.9.0 and later</td>
+<td>nothing: shaping is built in (<a href="https://github.com/maplibre/maplibre-gl-js/pull/8343">#8343</a>), and <code>setRTLTextPlugin</code> is deprecated</td>
+</tr>
+<tr>
+<td>MapLibre GL JS 5.x to 6.8.0</td>
+<td><code>@mapbox/mapbox-gl-rtl-text</code> 0.3.0, set with <code>maplibregl.setRTLTextPlugin(url, false)</code></td>
+</tr>
+<tr>
+<td>MapLibre GL JS 3.x and 4.x, Mapbox GL JS 1.x</td>
+<td><code>@mapbox/mapbox-gl-rtl-text</code> 0.2.3, the same call</td>
+</tr>
+</tbody></table>
+<p>Measured: without the plugin, MapLibre GL JS 3.6.2, 4.7.1, 5.23.0, 5.24.0, 5.24.2 and 6.8.0 and Mapbox GL JS 1.13.3
+draw all twelve names wrong. With it, all twelve are right. On 6.23.1, loading the old plugin anyway changes nothing.</p>
+<p>Load the plugin once, before the first map is created, and from your own origin or a CDN you trust: it is fetched by
+the map&#39;s worker, and a map that draws before the plugin arrives shows the broken text first.</p>
+<pre><code class="language-js">// MapLibre GL JS before 6.9.0
+maplibregl.setRTLTextPlugin(&#39;https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.3.0/dist/mapbox-gl-rtl-text.js&#39;, false);
+</code></pre>
+<h2>3. The halo that cuts words</h2>
+<p>From 5.24.0 MapLibre GL JS drew the halo and the fill of a glyph in one pass
+(<a href="https://github.com/maplibre/maplibre-gl-js/pull/7436">#7436</a>), which is faster. For Latin text it makes no
+difference. In a cursive script each glyph&#39;s halo then lands on top of the glyph next to it, exactly at the join, and
+the word shows a pale notch at every join. The single pass was used when <code>text-halo-width</code> is a constant of 1 px or
+less. It was reported as <a href="https://github.com/maplibre/maplibre-gl-js/issues/8949">#8949</a> and fixed in 6.19.0 by drawing
+the halo in its own pass for cursive scripts (<a href="https://github.com/maplibre/maplibre-gl-js/pull/9009">#9009</a>).</p>
+<p>Measured, Noto Sans Arabic, twelve names per cell:</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>no halo</th>
+<th>0.5 px</th>
+<th>1 px</th>
+<th>1.01 px</th>
+<th>2 px</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>5.23.0</td>
+<td>ok</td>
+<td></td>
+<td>ok</td>
+<td></td>
+<td>ok</td>
+</tr>
+<tr>
+<td>5.24.0</td>
+<td>ok</td>
+<td></td>
+<td><strong>cut, 12 of 12</strong></td>
+<td></td>
+<td>ok</td>
+</tr>
+<tr>
+<td>5.24.2</td>
+<td>ok</td>
+<td><strong>cut, 10 of 12</strong></td>
+<td><strong>cut, 12 of 12</strong></td>
+<td>ok</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>6.8.0, 6.9.0</td>
+<td>ok</td>
+<td></td>
+<td><strong>cut, 12 of 12</strong></td>
+<td></td>
+<td>ok</td>
+</tr>
+<tr>
+<td>6.18.0</td>
+<td>ok</td>
+<td><strong>cut, 10 of 12</strong></td>
+<td><strong>cut, 12 of 12</strong></td>
+<td>ok</td>
+<td>ok</td>
+</tr>
+<tr>
+<td>6.19.0, 6.23.1</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+<td>ok</td>
+</tr>
+</tbody></table>
+<p>What to do:</p>
+<ul>
+<li>on 6.x, upgrade to 6.19.0 or later;</li>
+<li>if you must stay between 5.24.0 and 6.18.0, give Arabic labels a halo wider than 1 px (1.01 is enough) or none;</li>
+<li>the fix was made on the 6.x line. 5.24.2, the last 5.x release, still cuts.</li>
+</ul>
+<p>A halo is &quot;cut&quot; in the lab when the same label has at least two more separate pieces of ink with the halo than without
+it, drawn by the same library.</p>
+<h2>4. The font decides more than the library</h2>
+<p>A font can hold Arabic in two ways. Every Arabic font has the letters at U+0621 to U+064A and builds the joined forms
+with OpenType rules, which a shaping engine applies. Some fonts also give each ready-made form its own code point in
+the block Arabic Presentation Forms-B (U+FE70 to U+FEFC, 141 forms). A map that draws from glyph files asks for glyphs
+by code point, so it can only use the second kind. MapLibre GL JS, with the plugin or with its built-in shaping, turns
+the text into presentation forms and asks the font for those.</p>
+<p>What the six fonts of the lab carry (read from the font files by <code>tools/build_glyphs.mjs</code>, in
+<a href="data/fonts.json"><code>docs/data/fonts.json</code></a>) and what MapLibre GL JS 6.23.1 draws from their glyph files:</p>
+<table>
+<thead>
+<tr>
+<th>Font</th>
+<th align="right">Presentation Forms-B, of 141</th>
+<th>From glyph files</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Noto Sans Arabic</td>
+<td align="right">140</td>
+<td>12 ok</td>
+</tr>
+<tr>
+<td>Noto Naskh Arabic</td>
+<td align="right">140</td>
+<td>12 ok</td>
+</tr>
+<tr>
+<td>Vazirmatn</td>
+<td align="right">140</td>
+<td>12 ok</td>
+</tr>
+<tr>
+<td>Cairo</td>
+<td align="right">89</td>
+<td>2 ok, 3 with gaps, 7 wrong</td>
+</tr>
+<tr>
+<td>Tajawal</td>
+<td align="right">89</td>
+<td>2 ok, 1 with gaps, 9 wrong</td>
+</tr>
+<tr>
+<td>Readex Pro</td>
+<td align="right">0</td>
+<td>12 blank</td>
+</tr>
+</tbody></table>
+<p>Cairo and Tajawal lack the isolated forms, so a letter that stands alone in a word is simply missing. Readex Pro is a
+fine web font and an empty map font.</p>
+<p><strong>Giving the map the font file instead does not rescue such a font.</strong> With the style&#39;s <code>font-faces</code> (MapLibre GL JS
+6.7.0 and later, <a href="https://github.com/maplibre/maplibre-gl-js/pull/8237">#8237</a>) or with no <code>glyphs</code> URL at all, so
+that text comes from CSS fonts, the library still asks for presentation forms, one glyph at a time. A form the font
+lacks is then drawn from the next font in the list: on 6.23.1 nine of twelve names in Cairo and nine in Tajawal come
+out with a letter or two in the fallback font, a lost lam-alef or a gap, and no name is right in Readex Pro. The mixed-font
+case is reported upstream as <a href="https://github.com/maplibre/maplibre-gl-js/issues/9233">#9233</a>, open on the day of
+writing, with a proposed change in <a href="https://github.com/maplibre/maplibre-gl-js/pull/9234">#9234</a>.</p>
+<p>What to do:</p>
+<ul>
+<li>pick a font that maps the Presentation Forms-B block. To check yours, put it in <code>docs/fonts/</code>, add it to
+<code>docs/js/fonts.js</code> and run <code>node tools/build_glyphs.mjs</code>: the table it prints has the count;</li>
+<li>a font whose licence reserves its name cannot be shipped as glyph files under that name. Check before you convert.</li>
+</ul>
+<p>A thin, high-contrast face such as Noto Naskh Arabic is drawn correctly but paler than in a browser: hairlines one
+pixel wide lose weight in a distance-field glyph at 24 px. At small sizes prefer a face with sturdier joins.</p>
+<h2>5. Two fonts, one baseline</h2>
+<p>Noto Sans Arabic and Noto Naskh Arabic have no Latin letters. A label such as &quot;البرشاء الاولى (Al Barsha First)&quot; needs
+them from a second font in the same glyph stack. Glyph files store, for each glyph, how far its top lies below a top
+line, and the two common tools choose that line differently:</p>
+<ul>
+<li><a href="https://github.com/mapbox/node-fontnik"><code>node-fontnik</code></a> measures from each font&#39;s own ascender. Two fonts with
+different ascenders (Noto Sans Arabic: 33 px at 24 px size; Noto Sans: 26 px) land on two baselines.</li>
+<li><a href="https://github.com/maplibre/font-maker"><code>font-maker</code></a> measures from one fixed line, so every font shares a baseline.</li>
+</ul>
+<p>Measured with the same two fonts built both ways, on 6.23.1 and 5.23.0: one fixed line gives twelve names right; a
+line per font gives twelve names <code>shifted</code> in &quot;Arabic (English)&quot; and in Arabic over English: the two scripts sit at
+different heights. Arabic alone is right either way.</p>
+<p>What to do: build a combined stack with one tool that uses a fixed line, or use an Arabic font that has its own Latin
+letters (Vazirmatn, Cairo), or serve the Latin from a <code>font-faces</code> font.</p>
+<h2>6. Mixed Arabic and English: which side does the label start on</h2>
+<p>The Unicode rule is simple: a paragraph takes its direction from its first strong character. &quot;البرشاء الاولى (Al
+Barsha First)&quot; starts in Arabic, so the Arabic sits on the right and the English in brackets on the left.</p>
+<p>MapLibre GL JS and Mapbox GL JS follow that rule (twelve of twelve on every version tried, with wrap as well).</p>
+<p>OpenLayers draws text with the canvas, and Leaflet labels are HTML. Both take the base direction from the page, and
+most pages are left-to-right. All twelve mixed names then come out with every letter right and the parts in the other
+order: the Arabic on the left, and &quot;4 مدينة هند&quot; for &quot;مدينة هند 4&quot;. Two fixes each give twelve of twelve:</p>
+<pre><code class="language-js">// 1. wrap the label text in a right-to-left isolate
+const text = &#39;\u2067&#39; + name + &#39;\u2069&#39;;
+
+// 2. or make the page right-to-left
+document.documentElement.dir = &#39;rtl&#39;;
+</code></pre>
+<p>In Leaflet, <code>dir=&quot;auto&quot;</code> on the label&#39;s own element asks the browser for the first-strong rule directly; that is
+standard HTML and was not measured separately. Arabic-only names need none of this.</p>
+<p>A hard line break starts a new paragraph. &quot;Arabic over English&quot; in two lines gives each line its own direction, and
+all libraries that wrap got it right.</p>
+<h2>7. Line wrap</h2>
+<p>MapLibre GL JS (6.23.1, 6.8.0, 5.23.0, 4.7.1) and Mapbox GL JS 1.13.3 wrap long Arabic names correctly at
+<code>text-max-width</code>: the first words stay on the first line and each line is right. Mixed labels with wrap are right as
+well. There is no known wrap fault to work around in these versions.</p>
+<h2>8. deck.gl</h2>
+<p>The <code>TextLayer</code> places characters one by one from a font atlas. It does not shape and does not reorder, and its
+<a href="https://deck.gl/docs/api-reference/layers/text-layer">documentation</a> does not say so. Measured on 9.4.3: all twelve
+Arabic names are wrong in every setting, with separate letters running left to right. The maintainers confirmed in
+2021 that the layer does not support right-to-left languages
+(<a href="https://github.com/visgl/deck.gl/discussions/6302">discussion #6302</a>), and a later bug report
+(<a href="https://github.com/visgl/deck.gl/issues/7448">#7448</a>) was closed with a pointer to it.</p>
+<p>The workaround from that discussion works. Run the string through the two functions of
+<code>@mapbox/mapbox-gl-rtl-text</code> yourself and hand the result to the layer. Measured: twelve of twelve Arabic names right,
+eleven of twelve &quot;Arabic (English)&quot; names right.</p>
+<pre><code class="language-js">let rtl;
+self.registerRTLTextPlugin = (plugin) =&gt; { rtl = plugin; };   // before the script loads
+// &lt;script src=&quot;https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js&quot;&gt;
+
+const shaped = (s) =&gt; rtl.processBidirectionalText(rtl.applyArabicShaping(s), []).join(&#39;\n&#39;);
+
+new deck.TextLayer({
+  data, getText: d =&gt; shaped(d.name),
+  characterSet: &#39;auto&#39;,          // the default set is ASCII only
+  fontFamily: &#39;Noto Sans Arabic&#39; // a font with Presentation Forms-B, see section 4
+});
+</code></pre>
+<p>The font rule of section 4 applies here too, because the shaped string is made of presentation forms.</p>
+<h2>9. A checklist before you ship</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Open your map on a name with a lam-alef (الاولى), a name with a digit (مدينة هند 4) and a name with a hyphen
+between two Arabic words (السوق الكبير - ديرة). Compare each with the same text in an HTML element in the same
+font.</li>
+<li><input disabled="" type="checkbox"> Zoom in on a join at your smallest halo. A pale notch at every join is the halo fault.</li>
+<li><input disabled="" type="checkbox"> Check the font&#39;s Presentation Forms-B count.</li>
+<li><input disabled="" type="checkbox"> If the label mixes scripts, check which side it starts on and that both scripts sit on one line.</li>
+<li><input disabled="" type="checkbox"> Pin the library version and repeat the check when you upgrade. The lab&#39;s test run does this for the libraries
+it covers: <code>node tests/run.mjs</code>.</li>
+</ul>
+<h2>What this guide does not cover</h2>
+<p>Labels along a line, rotated labels, vertical text, Hebrew, Persian and Urdu letter variants, native (non-browser) map
+engines and Mapbox GL JS 2 and later, which need an access token. The stand is built so that a font, a version or a
+library can be added in a few lines; see the README.</p>
+<p>Source: Taza (<a href="https://taza.ae">https://taza.ae</a>), arabic-map-labels-lab.</p>
+
+</article></main>
+<footer><div class="in">
+  <p>Made by <a href="https://taza.ae/?utm_source=github&utm_medium=pages&utm_campaign=arabic-map-labels-lab">Taza</a>, a free map of homes in Dubai. Text under CC BY 4.0. Credit: <code>Source: Taza (https://taza.ae), arabic-map-labels-lab</code>.</p>
+</div></footer>
+</body>
+</html>
