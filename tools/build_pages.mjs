@@ -27,6 +27,7 @@ const data = JSON.parse(read('docs/results/results.json'));
 const ORDER = ['ok', 'cut', 'ltr', 'shifted', 'flaw', 'gaps', 'wrong', 'blank'];
 const GROUPS = {
   versions: 'MapLibre GL JS version, halo width and the right-to-left plugin',
+  plugin: 'Versions of the right-to-left plugin',
   halo: 'Halo widths around 1 px',
   wrap: 'Line wrap',
   mixed: 'Arabic and English in one label',
@@ -67,7 +68,7 @@ for (const [g, title] of Object.entries(GROUPS)) {
       ? Object.entries(s.counts).sort((a, b) => ORDER.indexOf(b[0]) - ORDER.indexOf(a[0])).map(([k, n]) => `${n} ${k}`).join(', ')
       : `not offered: ${s.note}`;
     const text = [TEXT[c.text], DIR[c.dir || 'default']].filter(Boolean).join(', ');
-    md += `| ${LIBS[c.lib].name.replace(' (last BSD release)', '')} ${c.v} | ${(FONTS.find(f => f.id === c.font) || {}).family} | ${DELIVERY[c.delivery]} | ${c.rtl === 'plugin' ? 'loaded' : 'no'} | ${c.halo} | ${c.wrap ? `${c.wrap} em` : 'off'} | ${text} | ${verdict} | ${s.status === 'drawn' ? `[png](docs/results/shots/${s.id}.png)` : ''} |\n`;
+    md += `| ${LIBS[c.lib].name.replace(' (last BSD release)', '')} ${c.v} | ${(FONTS.find(f => f.id === c.font) || {}).family} | ${DELIVERY[c.delivery]} | ${c.rtl === 'plugin' ? `${c.plugin}${s.library_errors ? ', error reported' : ''}` : 'no'} | ${c.halo} | ${c.wrap ? `${c.wrap} em` : 'off'} | ${text} | ${verdict} | ${s.status === 'drawn' ? `[png](docs/results/shots/${s.id}.png)` : ''} |\n`;
   }
 }
 write('RESULTS.md', md);

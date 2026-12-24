@@ -44,11 +44,12 @@ Made by `node tests/run.mjs --update`. The measures are defined in [`METHOD.md`]
 |---|---|
 | `made_with` | browser build, Playwright version, pixel ratio and text size of the run |
 | `sheets[].id` | name of the sheet; its picture is `docs/results/shots/<id>.png` |
-| `sheets[].group` | part of the matrix: `versions`, `halo`, `wrap`, `mixed`, `fonts`, `baseline`, `other` |
+| `sheets[].group` | part of the matrix: `versions`, `halo`, `wrap`, `mixed`, `fonts`, `baseline`, `other`, `plugin` |
 | `sheets[].cfg.lib`, `.v` | npm package and version |
 | `sheets[].cfg.font` | font id |
 | `sheets[].cfg.delivery` | `glyphs` (glyph files, one baseline), `glyphs-asc` (glyph files, a baseline per font), `font-faces` (font file through the style's `font-faces`), `local` (CSS font, no glyph files) |
-| `sheets[].cfg.rtl` | `plugin` when the right-to-left text plugin is loaded, else `none` |
+| `sheets[].cfg.rtl` | `plugin` when the sheet asks for the right-to-left text plugin, else `none` |
+| `sheets[].cfg.plugin` | version of `@mapbox/mapbox-gl-rtl-text` asked for (sheets with `rtl` = `plugin`) |
 | `sheets[].cfg.halo` | halo width in px |
 | `sheets[].cfg.wrap` | wrap width in em, 0 for none |
 | `sheets[].cfg.text` | `ar`, `lines` (Arabic over English) or `inline` (Arabic, English in brackets) |
@@ -65,4 +66,4 @@ Made by `node tests/run.mjs --update`. The measures are defined in [`METHOD.md`]
 | `…ink` | library ink divided by reference ink |
 | `…lines` | lines in the closest reference |
 | `…verdict` | `ok`, `cut`, `ltr`, `shifted`, `flaw`, `gaps`, `wrong` or `blank` |
-| `sheets[].library_errors` | messages the library reported while drawing, if any |
+| `sheets[].library_errors` | messages the library reported while drawing or while loading the plugin, if any |

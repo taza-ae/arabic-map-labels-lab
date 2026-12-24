@@ -1,7 +1,7 @@
 // The sheets the lab draws and checks. Not every combination of every setting (that would
 // be tens of thousands of pictures): a base line for each library version, then one
 // setting changed at a time, plus the combinations where a known fault lives.
-import { LIBS, abilities, atLeast, normalise, configId } from '../docs/js/layout.js';
+import { LIBS, PLUGIN, abilities, atLeast, normalise, configId } from '../docs/js/layout.js';
 import { FONTS } from '../docs/js/fonts.js';
 
 export function matrix() {
@@ -70,6 +70,14 @@ export function matrix() {
   add('other', { lib: 'deck.gl', v: '9.4.3', halo: 2, wrap: 7 });
   // deck.gl with the text shaped and reordered beforehand by the right-to-left text plugin.
   for (const c of [{}, { text: 'inline' }, { font: 'cairo' }]) add('other', { lib: 'deck.gl', v: '9.4.3', halo: 2, rtl: 'plugin', ...c });
+
+  // 7. Every version of the plugin with the libraries that need one (the usual version is in the
+  // groups above), and the newest with a library that does not.
+  for (const [lib, v] of [[ML, '6.8.0'], [ML, '5.24.2'], [ML, '5.23.0'], [ML, '4.7.1'], [ML, '3.6.2'], ['mapbox-gl', '1.13.3']]) {
+    for (const plugin of Object.keys(PLUGIN)) add('plugin', { lib, v, rtl: 'plugin', plugin, halo: 2 });
+  }
+  add('plugin', { lib: ML, v: '6.23.1', rtl: 'plugin', plugin: '1.0.0', halo: 2 });
+  for (const text of ['ar', 'inline']) add('plugin', { lib: 'deck.gl', v: '9.4.3', halo: 2, rtl: 'plugin', plugin: '1.0.0', text });
 
   const seen = new Set();
   return list.filter(x => { x.id = configId(x.cfg); if (seen.has(x.id)) return false; seen.add(x.id); return true; });

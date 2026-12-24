@@ -12,7 +12,7 @@ import path from 'node:path';
 import { PNG } from 'pngjs';
 import { open, close, shoot, judge, ROOT } from './harness.mjs';
 import { matrix } from './matrix.mjs';
-import { configId, geometry, pickLabels } from '../docs/js/layout.js';
+import { configId, geometry, pickLabels, pluginVersion } from '../docs/js/layout.js';
 import { inkMask, likeness } from './metrics.mjs';
 
 const args = process.argv.slice(2);
@@ -59,7 +59,7 @@ async function run(lab, sheet, fresh = false) {
   const shot = await shotOf(lab, sheet.cfg, fresh);
   const plain = sheet.cfg.halo > 0 ? await shotOf(lab, { ...sheet.cfg, halo: 0 }) : null;
   const { lib, v, font, delivery, rtl, halo, wrap, text, dir } = shot.cfg;
-  const rec = { id: sheet.id, group: sheet.group, cfg: { lib, v, font, delivery, rtl, halo, wrap, text, dir } };
+  const rec = { id: sheet.id, group: sheet.group, cfg: { lib, v, font, delivery, rtl, ...(rtl === 'plugin' ? { plugin: pluginVersion(shot.cfg) } : {}), halo, wrap, text, dir } };
   if (shot.error) return { rec: { ...rec, status: 'error', note: shot.error }, png: null };
   if (shot.unsupported) return { rec: { ...rec, status: 'unsupported', note: shot.unsupported }, png: null };
   const labels = await judge(lab, shot.cfg, shot.png, null, plain && plain.png);
