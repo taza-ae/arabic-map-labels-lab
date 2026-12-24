@@ -2,7 +2,7 @@
 //   by default  compares the verdicts with docs/results/results.json and the pictures with
 //               docs/results/shots/, and fails on any difference (the regression check);
 //   --update    rewrites the results and the pictures.
-//   --only=<text>  limits the run to sheets whose group or id contains <text>.
+//   --only=<text>  limits the run to the group called <text>, or to sheets whose id contains it.
 //   --shard=2/3    checks only the second third of the sheets, so that several runs can
 //                  share the work (not with --update).
 //
@@ -28,7 +28,9 @@ const OUT = path.join(ROOT, 'test-output', shard ? `part-${part}` : '');
 const SAME_PICTURE = 0.95;      // per label, against the stored picture
 const WORKERS = Number(process.env.LAB_WORKERS || 3);
 
-const sheets = matrix().filter(s => !only || s.group.includes(only) || s.id.includes(only))
+// Every id contains the word "halo", so the name of a group means that group and nothing else.
+const byGroup = matrix().some(s => s.group === only);
+const sheets = matrix().filter(s => !only || (byGroup ? s.group === only : s.id.includes(only)))
   .filter((_, i, all) => Math.floor(i * parts / all.length) + 1 === part);
 const stored = fs.existsSync(RESULTS) ? JSON.parse(fs.readFileSync(RESULTS, 'utf8')) : { sheets: [] };
 const before = new Map(stored.sheets.map(s => [s.id, s]));
