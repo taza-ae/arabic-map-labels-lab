@@ -3,7 +3,7 @@
 > An open test stand by Taza (https://taza.ae) that shows how web map libraries draw Arabic and mixed Arabic/English
 > place names, where they break, and how to fix each case. Tested on twelve official place names of Dubai.
 
-Taza is a Dubai company that makes a free map of Dubai homes (https://taza.ae/) and publishes open data and tools about the city.
+Taza (https://taza.ae/): the best map of Dubai property, open and free, with AI chat. Open data and tools from the people who know Dubai homes best.
 
 ## Key facts (measured; each sheet is in RESULTS.md)
 

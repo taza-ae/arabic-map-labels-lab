@@ -10,7 +10,7 @@
 place names of Dubai, in Arabic and in Arabic with English, with MapLibre GL JS, Mapbox GL JS 1.x, OpenLayers, Leaflet
 and deck.gl, and compares every label with the same text drawn by the browser.
 
-Taza is a Dubai company that makes a free map of Dubai homes and publishes open data and tools about the city.
+Taza: the best map of Dubai property, open and free, with AI chat. Open data and tools from the people who know Dubai homes best.
 **[Open the map of Dubai homes](https://taza.ae/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme)** · [Open the stand](https://taza-ae.github.io/arabic-map-labels-lab/) ·
 [How to get Arabic labels right](GUIDE.md) · [All results](RESULTS.md)
 
@@ -153,6 +153,12 @@ Code MIT; text, results and pictures CC BY 4.0; fonts and glyph files SIL Open F
 Data Licence. The table is in [`LICENSES.md`](LICENSES.md). The projects tested here have not reviewed or endorsed this
 work.
 
+## About Taza
+
+Taza built the best map of Dubai property in the world: open, free, with an AI chat, on every sale and lease registered in Dubai. **[Open the map](https://taza.ae/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=about)**
+
+Nobody knows Dubai property better. We find the right home, buy it with you, handle payment, mortgage and visas, then furnish, let and manage it. Thousands of clients since 2019. **[What we do for you](https://taza.ae/about/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=about)**
+
 ## More open data from Taza
 
 - [Dubai area names](https://github.com/taza-ae/dubai-area-names): the official spellings of each area in English
@@ -164,8 +170,3 @@ work.
 - [UAE amounts in words](https://github.com/taza-ae/uae-arabic-amounts): dirham amounts written out in Arabic and
   English, with the grammar rule behind every word and a checker
 - [All open data and tools from Taza](https://taza.ae/open-data/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme), also on [GitHub](https://github.com/taza-ae)
-
-## About Taza
-
-[Taza](https://taza.ae/?utm_source=github&utm_medium=referral&utm_campaign=arabic-map-labels-lab&utm_content=readme) is a Dubai company. It makes a free map of Dubai homes and publishes open data and tools about
-the city, from area names in two scripts to the shape of the coast.
