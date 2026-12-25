@@ -104,7 +104,7 @@ const html = `<!DOCTYPE html>
 ${body}
 </article></main>
 <footer><div class="in">
-  <p>Made by <a href="https://taza.ae/?utm_source=github&utm_medium=pages&utm_campaign=arabic-map-labels-lab">Taza</a>, a free map of homes in Dubai. Text under CC BY 4.0. Credit: <code>Source: Taza (https://taza.ae), arabic-map-labels-lab</code>.</p>
+  <p>Made by <a href="https://taza.ae/?utm_source=github&utm_medium=pages&utm_campaign=arabic-map-labels-lab">Taza</a>, the best map of Dubai property: open, free, with AI chat. Text under CC BY 4.0. Credit: <code>Source: Taza (https://taza.ae), arabic-map-labels-lab</code>.</p>
 </div></footer>
 </body>
 </html>
